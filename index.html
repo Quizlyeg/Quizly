@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizly | كويزلي - بنك أسئلة الثانوية العامة</title>
+    <!-- تحميل خط Cairo للغة العربية و Plus Jakarta Sans للشعار الإنجليزي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة EmailJS لإرسال أكواد التحقق الحقيقية عبر Gmail -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        quizly: {
+                            blue: '#1A8FE3',
+                            purple: '#6C3CE9',
+                            navy: '#1E1B4B',
+                            darkNavy: '#131136',
+                            gold: '#FFC800',
+                            bgLight: '#F8F9FF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8F9FF;
+            color: #1E1B4B;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .dark body {
+            background-color: #0B0A1F;
+            color: #F1F5F9;
+        }
+        .quizly-gradient {
+            background: linear-gradient(135deg, #1A8FE3 0%, #6C3CE9 100%);
+        }
+        .quizly-gradient-hover:hover {
+            background: linear-gradient(135deg, #147EC9 0%, #5B2FD1 100%);
+        }
+        .history-gradient {
+            background: linear-gradient(135deg, #B45309 0%, #7C2D12 100%);
+        }
+        .stats-gradient {
+            background: linear-gradient(135deg, #0D9488 0%, #065F46 100%);
+        }
+        .arabic-gradient {
+            background: linear-gradient(135deg, #BE123C 0%, #881337 100%);
+        }
+        .ambient-bg {
+            background-image: 
+                radial-gradient(circle at 88% 8%, rgba(26, 143, 227, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 12% 22%, rgba(108, 60, 233, 0.12) 0%, transparent 45%);
+        }
+        .dark .ambient-bg {
+            background-image: 
+                radial-gradient(circle at 88% 8%, rgba(26, 143, 227, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 12% 22%, rgba(108, 60, 233, 0.22) 0%, transparent 50%);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-quizly-bgLight text-quizly-navy dark:bg-[#0B0A1F] dark:text-slate-100 min-h-screen flex flex-col ambient-bg">
+
+    <!-- =====================================================================
+         الشريط العلوي (Header)
+         ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#110F2E]/90 backdrop-blur-lg border-b border-indigo-100 dark:border-indigo-900/50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <button type="button" onclick="handleLogoSecretClick()" class="flex items-center gap-3 text-right focus:outline-none group">
+                <div class="w-11 h-11 rounded-2xl quizly-gradient flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform flex-shrink-0">
+                    <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="19" cy="19" r="10.5" stroke="white" stroke-width="4.2"></circle>
+                        <path d="M16.5 19.5L20.5 23.5L29 14.5" stroke="#FFC800" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                        <span class="font-jakarta font-extrabold text-xl sm:text-2xl tracking-tight text-quizly-navy dark:text-white leading-none">Quizly</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-indigo-100/80 dark:bg-indigo-900/60 text-quizly-purple dark:text-indigo-300">كويزلي</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1 hidden sm:block">بنك أسئلة الثانوية العامة</span>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <button id="scoresHistoryBtn" type="button" onclick="openScoresView()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 transition shadow-sm">
+                    <span>📊</span>
+                    <span class="hidden sm:inline">سجل درجاتي</span>
+                </button>
+
+                <button id="userProfileBtn" type="button" onclick="handleUserProfileClick()" class="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-quizly-navy dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800 transition shadow-sm">
+                    <span id="userAvatarIcon" class="w-5 h-5 rounded-full quizly-gradient text-white flex items-center justify-center text-[10px]">👤</span>
+                    <span id="userProfileText" class="max-w-[110px] sm:max-w-[160px] truncate">تسجيل الدخول</span>
+                </button>
+
+                <button id="vipHeaderBadge" type="button" onclick="openVipModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-extrabold bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-300 border border-amber-400/50 transition shadow-sm">
+                    <span id="vipBadgeText">فعّل VIP 👑</span>
+                </button>
+
+                <button id="themeToggle" type="button" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-quizly-navy dark:text-indigo-200 transition">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- =================================================================
+             الشاشة 1: الواجهة التعريفية واختيار المادة الدراسية
+             ================================================================= -->
+        <section id="subjectsView" class="fade-in space-y-12">
+            <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-[#151238] border border-indigo-100 dark:border-indigo-900/60 shadow-xl shadow-indigo-900/5 p-6 sm:p-10">
+                <div class="absolute -top-16 -left-16 w-56 h-56 rounded-full quizly-gradient opacity-10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-quizly-gold opacity-15 blur-2xl pointer-events-none"></div>
+
+                <div class="text-center max-w-3xl mx-auto">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/80 dark:border-indigo-800 text-quizly-purple dark:text-indigo-300 text-xs sm:text-sm font-extrabold mb-4">
+                        <span>🎓</span>
+                        <span>منصة كويزلي | رفيقك للتفوق في الثانوية العامة</span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl font-black text-quizly-navy dark:text-white leading-tight mb-4">
+                        أهلاً بك في <span class="text-transparent bg-clip-text quizly-gradient">Quizly | كويزلي</span> — نحو فهم أعمق وتدريب لا ينتهي
+                    </h1>
+
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-semibold mb-7">
+                        منصة تعليمية متكاملة لطلاب الصف الثالث الثانوي؛ توفر لك أسئلة جديدة ومتنوعة من المصادر المعتمدة في كل مرة بنظام امتحانات التابلت الحديث، مع تصحيح فوري وتفسير علمي ومتابعة دورية لولي الأمر.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button type="button" onclick="document.getElementById('materialsSection').scrollIntoView({ behavior: 'smooth' })" class="w-full sm:w-auto py-3.5 px-7 rounded-2xl quizly-gradient quizly-gradient-hover text-white font-black text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                            <span>🚀</span>
+                            <span>ابدأ التدريب الآن</span>
+                        </button>
+                        <button type="button" onclick="openScoresView()" class="w-full sm:w-auto py-3.5 px-7 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                            <span>📊</span>
+                            <span>سجل الدرجات والإحصائيات</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-10 pt-8 border-t border-indigo-100/80 dark:border-indigo-900/60">
+                    <h2 class="text-center text-sm sm:text-base font-black text-quizly-navy dark:text-white mb-5">
+                        ✨ ماذا نقدم للطالب وولي الأمر في كويزلي؟
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100/80 dark:border-indigo-900/50">
+                            <div class="w-10 h-10 rounded-xl quizly-gradient text-white flex items-center justify-center text-lg mb-3 shadow-sm">∞</div>
+                            <h3 class="font-black text-sm text-quizly-navy dark:text-white mb-1">أسئلة متجددة من المصادر</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                                أسئلة جديدة ومبتكرة في كل محاولة على كل درس بنظام التابلت بدون أي تكرار.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100/80 dark:border-indigo-900/50">
+                            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300 flex items-center justify-center text-lg mb-3">💡</div>
+                            <h3 class="font-black text-sm text-quizly-navy dark:text-white mb-1">تصحيح فوري وتفسير علمي</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                                بمجرد تسليم الاختبار تظهر نتيجتك فوراً مع شرح علمي مبسط يوضح سبب صحة الإجابة.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100/80 dark:border-indigo-900/50">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg mb-3">📲</div>
+                            <h3 class="font-black text-sm text-quizly-navy dark:text-white mb-1">متابعة دورية مع ولي الأمر</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                                إرسال تقارير الدرجات ونسب التحصيل بعد كل اختبار مباشرة إلى رقم واتساب ولي الأمر.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100/80 dark:border-indigo-900/50">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-quizly-purple dark:text-indigo-300 flex items-center justify-center text-lg mb-3">📚</div>
+                            <h3 class="font-black text-sm text-quizly-navy dark:text-white mb-1">تغطية شاملة للشعبة الأدبية</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                                الجغرافيا السياسية والتاريخ والإحصاء واللغة العربية متاحون الآن بالكامل.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم اختيار المادة الدراسية -->
+            <div id="materialsSection" class="scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-quizly-navy dark:text-white">
+                            مواد الشعبة الأدبية (الصف الثالث الثانوي)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1">
+                            سجّل دخولك أولاً ثم اختر المادة وابدأ التدريب درساً بدرس
+                        </p>
+                    </div>
+                    <span class="self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100/80 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                        4 مواد متاحة بالكامل الآن 🔥
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- 1. الجغرافيا السياسية -->
+                    <div onclick="openSubjectSetup('geography')" class="group relative overflow-hidden rounded-3xl quizly-gradient p-6 text-white shadow-xl shadow-indigo-600/20 cursor-pointer transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[220px]">
+                        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/40 text-white text-xs font-extrabold backdrop-blur-sm">
+                                <span>متاح الآن 🟢</span>
+                            </span>
+                            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl">🌍</div>
+                        </div>
+                        <div class="my-4">
+                            <h3 class="text-2xl font-black tracking-tight">الجغرافيا السياسية</h3>
+                            <p class="text-blue-100 text-xs sm:text-sm mt-1.5 font-medium">المنهج كاملاً (5 وحدات و 14 درس) بنظام التابلت الحديث</p>
+                        </div>
+                        <button type="button" class="w-full py-3 px-4 rounded-xl bg-white text-quizly-navy group-hover:bg-quizly-gold group-hover:text-quizly-darkNavy font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <span>ابدأ التدريب</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- 2. التاريخ -->
+                    <div onclick="openSubjectSetup('history')" class="group relative overflow-hidden rounded-3xl history-gradient p-6 text-white shadow-xl shadow-amber-900/20 cursor-pointer transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[220px]">
+                        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/40 text-white text-xs font-extrabold backdrop-blur-sm">
+                                <span>متاح الآن 🟢</span>
+                            </span>
+                            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl">🏛️</div>
+                        </div>
+                        <div class="my-4">
+                            <h3 class="text-2xl font-black tracking-tight">التاريخ</h3>
+                            <p class="text-amber-100 text-xs sm:text-sm mt-1.5 font-medium">تاريخ مصر والعرب الحديث والمعاصر (8 فصول كاملة)</p>
+                        </div>
+                        <button type="button" class="w-full py-3 px-4 rounded-xl bg-white text-amber-950 group-hover:bg-quizly-gold group-hover:text-quizly-darkNavy font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <span>ابدأ التدريب</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- 3. الإحصاء -->
+                    <div onclick="openSubjectSetup('statistics')" class="group relative overflow-hidden rounded-3xl stats-gradient p-6 text-white shadow-xl shadow-teal-900/20 cursor-pointer transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[220px]">
+                        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/40 text-white text-xs font-extrabold backdrop-blur-sm">
+                                <span>متاح الآن 🟢</span>
+                            </span>
+                            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl">📊</div>
+                        </div>
+                        <div class="my-4">
+                            <h3 class="text-2xl font-black tracking-tight">الإحصاء</h3>
+                            <p class="text-teal-100 text-xs sm:text-sm mt-1.5 font-medium">المنهج المطور كاملاً (5 وحدات و 15 درس) بالحل المفصل</p>
+                        </div>
+                        <button type="button" class="w-full py-3 px-4 rounded-xl bg-white text-teal-950 group-hover:bg-quizly-gold group-hover:text-quizly-darkNavy font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <span>ابدأ التدريب</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- 4. اللغة العربية -->
+                    <div onclick="openSubjectSetup('arabic')" class="group relative overflow-hidden rounded-3xl arabic-gradient p-6 text-white shadow-xl shadow-rose-900/20 cursor-pointer transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[220px]">
+                        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/40 text-white text-xs font-extrabold backdrop-blur-sm">
+                                <span>متاح الآن 🟢</span>
+                            </span>
+                            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl">📖</div>
+                        </div>
+                        <div class="my-4">
+                            <h3 class="text-2xl font-black tracking-tight">اللغة العربية</h3>
+                            <p class="text-rose-100 text-xs sm:text-sm mt-1.5 font-medium">النحو (7 وحدات)، الأدب، البلاغة، والنصوص والقراءة المتحررة</p>
+                        </div>
+                        <button type="button" class="w-full py-3 px-4 rounded-xl bg-white text-rose-950 group-hover:bg-quizly-gold group-hover:text-quizly-darkNavy font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <span>ابدأ التدريب</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- 5. اللغة الإنجليزية (قريباً) -->
+                    <div onclick="showToast('مادة اللغة الإنجليزية قيد التجهيز وستُتاح قريباً جداً! جرب الجغرافيا والتاريخ والإحصاء واللغة العربية الآن.')" class="rounded-3xl bg-white dark:bg-[#151238] border border-indigo-100 dark:border-indigo-900/60 p-6 flex flex-col justify-between min-h-[220px] opacity-90 hover:opacity-100 transition cursor-pointer group">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold">
+                                <span>قريباً ⏳</span>
+                            </span>
+                            <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-indigo-950/70 flex items-center justify-center text-2xl">🔤</div>
+                        </div>
+                        <div class="my-4">
+                            <h3 class="text-xl font-extrabold text-quizly-navy dark:text-white">اللغة الإنجليزية</h3>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-1.5">Vocabulary, Grammar & Comprehension Skills</p>
+                        </div>
+                        <div class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-indigo-950/50 text-slate-500 dark:text-slate-400 font-bold text-xs text-center">
+                            جاري تجهيز بنك الأسئلة
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             الشاشة 2: اختيار الوحدة/الفصل والدرس (Quiz Setup View)
+             ================================================================= -->
+        <section id="setupView" class="fade-in max-w-4xl mx-auto hidden">
+            <div class="flex items-center justify-between mb-6">
+                <button type="button" onclick="navigateTo('subjects')" class="inline-flex items-center gap-2 text-sm font-extrabold text-quizly-purple dark:text-indigo-300 hover:underline">
+                    <span>→</span>
+                    <span>العودة لقائمة المواد</span>
+                </button>
+                <span id="setupSubjectBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold quizly-gradient text-white shadow-sm">🌍 الجغرافيا السياسية</span>
+            </div>
+
+            <div class="bg-white dark:bg-[#151238] rounded-3xl shadow-xl shadow-indigo-900/5 border border-indigo-100 dark:border-indigo-900/60 p-5 sm:p-8 space-y-7">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <label id="unitsSectionLabel" class="text-base font-black text-quizly-navy dark:text-white">1. اختر الوحدة الدراسية</label>
+                        <span id="vipNoticeHint" class="text-xs font-bold text-slate-500 dark:text-slate-400">الوحدة التمهيدية مجانية للتجربة 🆓</span>
+                    </div>
+                    <div id="unitsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-base font-black text-quizly-navy dark:text-white">2. اختر الدرس المطلوب</label>
+                        <span id="selectedUnitLabel" class="text-xs font-extrabold text-quizly-blue dark:text-indigo-300"></span>
+                    </div>
+                    <div id="lessonsList" class="grid grid-cols-1 gap-2.5"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-indigo-50 dark:border-indigo-900/50">
+                    <div>
+                        <label class="block text-sm font-black text-quizly-navy dark:text-white mb-2.5">3. عدد الأسئلة</label>
+                        <div class="grid grid-cols-3 gap-2.5" id="countButtonsContainer">
+                            <button type="button" onclick="selectQuestionCount(5)" data-count="5" class="count-btn p-3 rounded-xl border-2 border-quizly-purple bg-indigo-50 dark:bg-indigo-950/70 text-quizly-purple dark:text-indigo-300 font-extrabold text-sm text-center transition">
+                                5 أسئلة
+                            </button>
+                            <button type="button" onclick="selectQuestionCount(10)" data-count="10" class="count-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-sm text-center hover:border-quizly-blue transition flex items-center justify-center gap-1">
+                                <span>10 أسئلة</span>
+                                <span class="vip-lock-icon text-amber-500 text-xs">🔒</span>
+                            </button>
+                            <button type="button" onclick="selectQuestionCount(15)" data-count="15" class="count-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-sm text-center hover:border-quizly-blue transition flex items-center justify-center gap-1">
+                                <span>15 سؤال</span>
+                                <span class="vip-lock-icon text-amber-500 text-xs">🔒</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-black text-quizly-navy dark:text-white mb-2.5">4. مستوى التحدي</label>
+                        <div class="grid grid-cols-3 gap-2.5" id="diffButtonsContainer">
+                            <button type="button" onclick="selectDifficulty(this, 'شامل ومتدرج (فهم وتطبيق واستنتاج)')" class="diff-btn p-3 rounded-xl border-2 border-quizly-purple bg-indigo-50 dark:bg-indigo-950/70 text-quizly-purple dark:text-indigo-300 font-extrabold text-xs sm:text-sm text-center transition">
+                                متدرج
+                            </button>
+                            <button type="button" onclick="selectDifficulty(this, 'متوسط (نواتج التعلم الأساسية)')" class="diff-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-xs sm:text-sm text-center hover:border-quizly-blue transition">
+                                متوسط
+                            </button>
+                            <button type="button" onclick="selectDifficulty(this, 'مستويات عليا بنظام التابلت (ربط مفاهيم واستنتاج وتحليل)')" class="diff-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-xs sm:text-sm text-center hover:border-quizly-blue transition">
+                                عليا 🔥
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" onclick="handleStartQuizClick()" id="startQuizBtn" class="w-full py-4 px-6 rounded-2xl quizly-gradient quizly-gradient-hover text-white font-black text-base sm:text-lg shadow-lg shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-3">
+                        <span id="startBtnText">ابدأ الاختبار الآن</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             الشاشة 3: شاشة تحضير الأسئلة (Loading View)
+             ================================================================= -->
+        <section id="loadingView" class="py-16 text-center fade-in hidden">
+            <div class="max-w-md mx-auto bg-white dark:bg-[#151238] rounded-3xl p-8 border border-indigo-100 dark:border-indigo-900/60 shadow-xl">
+                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl quizly-gradient flex items-center justify-center shadow-lg shadow-indigo-500/30 animate-bounce">
+                    <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="19" cy="19" r="10.5" stroke="white" stroke-width="4.2"></circle>
+                        <path d="M16.5 19.5L20.5 23.5L29 14.5" stroke="#FFC800" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-black text-quizly-navy dark:text-white mb-2">
+                    أسئلتك بتتجهز من المصادر...
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                    يتم الآن تجهيز مجموعة أسئلة مبتكرة وغير مكررة مطابقة لنواتج التعلم الخاصة بهذا الدرس.
+                </p>
+                <div class="mt-6 w-full bg-indigo-50 dark:bg-indigo-950 h-2.5 rounded-full overflow-hidden">
+                    <div class="quizly-gradient h-full w-3/4 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             الشاشة 4: الاختبار التفاعلي والتصحيح الفوري (Quiz View)
+             ================================================================= -->
+        <section id="quizView" class="fade-in max-w-3xl mx-auto hidden">
+            <div class="bg-white dark:bg-[#151238] rounded-2xl p-4 sm:p-5 border border-indigo-100 dark:border-indigo-900/60 mb-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span id="quizUnitBadge" class="text-xs font-extrabold text-quizly-purple dark:text-indigo-400 block"></span>
+                        <h3 id="quizLessonTitle" class="text-base sm:text-lg font-black text-quizly-navy dark:text-white mt-0.5"></h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-quizly-navy dark:text-indigo-200 text-xs font-black border border-indigo-100 dark:border-indigo-800">
+                            <span>⏱️</span>
+                            <span id="quizTimerDisplay" dir="ltr">00:00</span>
+                        </div>
+                        <button type="button" onclick="navigateTo('setup')" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-quizly-navy dark:text-indigo-200 transition">
+                            تغيير الدرس ↩
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 h-2.5 bg-indigo-50 dark:bg-indigo-950 rounded-full overflow-hidden">
+                        <div id="progressBar" class="quizly-gradient h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <span id="progressText" class="text-xs font-extrabold text-slate-500 dark:text-slate-400">0 / 5</span>
+                </div>
+            </div>
+
+            <!-- بطاقة النتيجة النهائية -->
+            <div id="resultSummary" class="hidden mb-6 rounded-3xl quizly-gradient p-6 sm:p-8 text-white shadow-xl shadow-indigo-600/20 fade-in">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="text-center sm:text-right">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-xs font-extrabold mb-2">
+                            نتيجة الاختبار النهائية
+                        </span>
+                        <h4 id="resultHeading" class="text-2xl sm:text-3xl font-black"></h4>
+                        <p id="resultMessage" class="text-blue-100 text-sm mt-1.5 max-w-md leading-relaxed"></p>
+                    </div>
+                    <div class="flex flex-col items-center justify-center bg-white/15 backdrop-blur-md rounded-2xl px-7 py-4 border border-white/25 min-w-[145px]">
+                        <span id="scoreDisplay" class="text-3xl sm:text-4xl font-black text-quizly-gold"></span>
+                        <span id="percentageDisplay" class="text-xs font-bold text-white mt-1"></span>
+                    </div>
+                </div>
+
+                <div id="parentReportBox" class="mt-5 p-4 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-center sm:text-right">
+                        <div class="text-xs font-black text-quizly-gold flex items-center justify-center sm:justify-start gap-1.5">
+                            <span>👨‍👩‍👦</span>
+                            <span>متابعة ولي الأمر</span>
+                        </div>
+                        <p id="parentReportSubtitle" class="text-xs text-blue-50 font-semibold mt-0.5">
+                            أرسل تقرير نتيجتك الآن لولي أمرك عبر واتساب.
+                        </p>
+                    </div>
+                    <button type="button" onclick="sendResultToParentWhatsApp()" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 flex-shrink-0">
+                        <span>📲</span>
+                        <span id="parentWaBtnText">إرسال الدرجة لولي الأمر</span>
+                    </button>
+                </div>
+
+                <div class="mt-5 pt-5 border-t border-white/15 flex flex-col sm:flex-row gap-3">
+                    <button type="button" onclick="handleStartQuizClick()" class="flex-1 py-3.5 px-5 rounded-xl bg-white text-quizly-navy hover:bg-quizly-gold font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>🔄</span>
+                        <span>توليد اختبار جديد</span>
+                    </button>
+                    <button type="button" onclick="copyScoreToClipboard()" class="py-3.5 px-5 rounded-xl bg-quizly-gold text-quizly-darkNavy hover:bg-amber-300 font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>📤</span>
+                        <span id="shareBtnText">نسخ النتيجة</span>
+                    </button>
+                    <button type="button" onclick="navigateTo('setup')" class="py-3.5 px-5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">
+                        درس آخر
+                    </button>
+                </div>
+            </div>
+
+            <div id="questionsContainer" class="space-y-5"></div>
+
+            <div id="submitContainer" class="mt-8 pb-8">
+                <div id="unansweredWarning" class="mb-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold text-center hidden">
+                    ⚠️ يرجى الإجابة على جميع الأسئلة أولاً قبل عرض النتيجة.
+                </div>
+                <button type="button" onclick="submitQuiz()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base sm:text-lg shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                    <span>✔️</span>
+                    <span>تسليم الإجابات وعرض التفسير</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             الشاشة 5: سجل الدرجات وتطور المستوى (Scores History View)
+             ================================================================= -->
+        <section id="scoresView" class="fade-in max-w-4xl mx-auto hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="navigateTo('subjects')" class="inline-flex items-center gap-2 text-sm font-extrabold text-quizly-purple dark:text-indigo-300 hover:underline">
+                    <span>→</span>
+                    <span>العودة للرئيسية</span>
+                </button>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    📊 سجل إنجازاتك ودرجاتك
+                </span>
+            </div>
+
+            <!-- بطاقات الملخص الإحصائي -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-[#151238] rounded-3xl p-5 border border-indigo-100 dark:border-indigo-900/60 shadow-sm text-center">
+                    <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400">إجمالي الاختبارات المكتملة</div>
+                    <div id="statTotalExams" class="text-3xl font-black text-quizly-navy dark:text-white mt-2">0</div>
+                </div>
+                <div class="bg-white dark:bg-[#151238] rounded-3xl p-5 border border-indigo-100 dark:border-indigo-900/60 shadow-sm text-center">
+                    <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400">متوسط التحصيل العام</div>
+                    <div id="statAveragePct" class="text-3xl font-black text-quizly-purple dark:text-indigo-300 mt-2">0%</div>
+                </div>
+                <div class="bg-white dark:bg-[#151238] rounded-3xl p-5 border border-indigo-100 dark:border-indigo-900/60 shadow-sm text-center">
+                    <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400">أعلى نسبة حققتها</div>
+                    <div id="statBestPct" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2">0%</div>
+                </div>
+            </div>
+
+            <!-- قائمة الاختبارات السابقة -->
+            <div class="bg-white dark:bg-[#151238] rounded-3xl p-5 sm:p-7 border border-indigo-100 dark:border-indigo-900/60 shadow-xl shadow-indigo-900/5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigo-100 dark:border-indigo-900/60">
+                    <div>
+                        <h3 class="text-lg font-black text-quizly-navy dark:text-white">سجل الاختبارات السابقة</h3>
+                        <p id="scoresStudentSubtitle" class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">يتم حفظ كل اختبار تسلّمه تلقائياً لمتابعة مستواك.</p>
+                    </div>
+                    <button type="button" onclick="sendFullReportToParent()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition flex items-center gap-1.5">
+                        <span>📲</span>
+                        <span>إرسال ملخص الدرجات لولي الأمر</span>
+                    </button>
+                </div>
+
+                <div id="scoresListContainer" class="space-y-3">
+                    <div class="text-center py-10 text-slate-400 text-sm font-bold">
+                        لم تقم بأي اختبار بعد. ابدأ أول اختبار الآن وسجّل درجاتك! 🚀
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         نافذة تسجيل الدخول والتحقق عبر Gmail (#authModal)
+         ===================================================================== -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm fade-in" onclick="if(event.target === this) closeAuthModal()">
+        <div class="relative w-full max-w-md bg-white dark:bg-[#151238] rounded-3xl border border-indigo-100 dark:border-indigo-800/80 shadow-2xl overflow-hidden">
+            <div class="quizly-gradient p-6 text-white relative">
+                <button type="button" onclick="closeAuthModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-extrabold mb-3">
+                    <span>✉️</span>
+                    <span>حساب الطالب على Quizly</span>
+                </div>
+                <h3 id="authModalTitle" class="text-xl sm:text-2xl font-black leading-snug">تسجيل الدخول بحساب Gmail</h3>
+                <p id="authModalSubtitle" class="text-blue-100 text-xs sm:text-sm mt-1">سجّل بياناتك لحفظ تقدمك وتفعيل اشتراكك على المنصة بأمان.</p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div id="authStep1" class="space-y-4">
+                    <div>
+                        <label for="studentNameInput" class="block text-xs font-extrabold text-quizly-navy dark:text-slate-300 mb-1.5">الاسم الثلاثي للطالب:</label>
+                        <input type="text" id="studentNameInput" placeholder="مثال: أحمد محمد محمود" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-200 dark:border-indigo-700 font-bold text-sm text-quizly-navy dark:text-white focus:ring-2 focus:ring-quizly-purple outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="studentGmailInput" class="block text-xs font-extrabold text-quizly-navy dark:text-slate-300 mb-1.5">البريد الإلكتروني (Gmail):</label>
+                        <input type="email" id="studentGmailInput" dir="ltr" placeholder="student@gmail.com" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-200 dark:border-indigo-700 font-jakarta font-bold text-sm text-left text-quizly-navy dark:text-white focus:ring-2 focus:ring-quizly-purple outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="parentPhoneInput" class="block text-xs font-extrabold text-quizly-navy dark:text-slate-300 mb-1.5 flex items-center justify-between">
+                            <span>رقم واتساب ولي الأمر (لإرسال تقارير الدرجات):</span>
+                            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">مطلوب 👨‍👩‍👦</span>
+                        </label>
+                        <input type="tel" id="parentPhoneInput" dir="ltr" maxlength="11" inputmode="numeric" placeholder="010XXXXXXXX" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-200 dark:border-indigo-700 font-jakarta font-bold text-sm text-left tracking-wider text-quizly-navy dark:text-white focus:ring-2 focus:ring-quizly-purple outline-none transition">
+                    </div>
+
+                    <div id="authStep1Error" class="hidden text-xs font-extrabold text-rose-600 dark:text-rose-400 text-center bg-rose-50 dark:bg-rose-950/40 py-2.5 px-3 rounded-xl"></div>
+
+                    <button id="sendOtpBtn" type="button" onclick="sendGmailOtp()" class="w-full py-3.5 px-5 rounded-xl quizly-gradient quizly-gradient-hover text-white font-black text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                        <span id="sendOtpIcon">📩</span>
+                        <span id="sendOtpText">إرسال كود التحقق إلى Gmail</span>
+                    </button>
+                </div>
+
+                <div id="authStep2" class="hidden space-y-4 fade-in">
+                    <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800 text-center">
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">تم إرسال كود تحقق مكون من 6 أرقام إلى بريدك:</p>
+                        <p id="targetGmailDisplay" dir="ltr" class="font-jakarta font-extrabold text-xs text-quizly-purple dark:text-indigo-300 mt-1"></p>
+                        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1.5">افتح صندوق الوارد (Inbox) أو مجلد الرسائل غير المرغوب فيها (Spam)</p>
+                    </div>
+
+                    <div>
+                        <label for="otpCodeInput" class="block text-xs font-extrabold text-quizly-navy dark:text-slate-300 mb-1.5 text-center">أدخل كود التحقق (6 أرقام):</label>
+                        <input type="text" id="otpCodeInput" dir="ltr" maxlength="6" inputmode="numeric" placeholder="------" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border-2 border-quizly-purple text-center font-jakarta font-black text-2xl tracking-[0.45em] text-quizly-navy dark:text-white focus:ring-2 focus:ring-quizly-blue outline-none transition">
+                    </div>
+
+                    <div id="authStep2Error" class="hidden text-xs font-extrabold text-rose-600 dark:text-rose-400 text-center bg-rose-50 dark:bg-rose-950/40 py-2 px-3 rounded-xl">
+                        ❌ كود التحقق غير صحيح، يرجى التأكد من الرسالة الواردة على Gmail.
+                    </div>
+
+                    <button type="button" onclick="verifyGmailOtp()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                        <span>✔️</span>
+                        <span>تأكيد الكود والدخول</span>
+                    </button>
+
+                    <div class="flex items-center justify-between text-xs font-bold pt-1">
+                        <button type="button" onclick="backToAuthStep1()" class="text-slate-500 hover:text-quizly-navy dark:text-slate-400">← تعديل البريد</button>
+                        <button id="resendOtpBtn" type="button" onclick="resendGmailOtp()" class="text-quizly-purple dark:text-indigo-300 hover:underline disabled:opacity-50">إعادة إرسال الكود 🔄</button>
+                    </div>
+                </div>
+
+                <div id="authProfileStep" class="hidden space-y-4 fade-in">
+                    <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-800 space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl quizly-gradient text-white font-black text-lg flex items-center justify-center shadow-md">🎓</div>
+                            <div class="min-w-0 flex-1">
+                                <div id="profileCardName" class="font-black text-base text-quizly-navy dark:text-white truncate"></div>
+                                <div id="profileCardGmail" dir="ltr" class="font-jakarta font-bold text-xs text-slate-500 dark:text-slate-400 text-right truncate"></div>
+                            </div>
+                        </div>
+                        <div class="pt-2.5 border-t border-indigo-100 dark:border-indigo-900 flex items-center justify-between text-xs font-extrabold">
+                            <span class="text-slate-500 dark:text-slate-400">رقم واتساب ولي الأمر:</span>
+                            <span id="profileCardParentPhone" dir="ltr" class="font-jakarta text-quizly-navy dark:text-indigo-300"></span>
+                        </div>
+                        <div class="pt-2 border-t border-indigo-100 dark:border-indigo-900 flex items-center justify-between text-xs font-extrabold">
+                            <span class="text-slate-500 dark:text-slate-400">حالة العضوية:</span>
+                            <span id="profileCardVipStatus" class="text-amber-600 dark:text-amber-400">نسخة مجانية</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="closeAuthModal(); openVipModal();" class="w-full py-3 px-4 rounded-xl quizly-gradient text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+                        👑 إدارة الاشتراك وأكواد VIP
+                    </button>
+
+                    <button type="button" onclick="closeAuthModal(); openScoresView();" class="w-full py-3 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs sm:text-sm transition">
+                        📊 عرض سجل درجاتي وإحصائياتي
+                    </button>
+
+                    <button type="button" onclick="logoutUser()" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 font-extrabold text-xs transition">
+                        تسجيل الخروج من الحساب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         نافذة تفعيل الاشتراك وكود VIP (#vipModal)
+         ===================================================================== -->
+    <div id="vipModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm fade-in" onclick="if(event.target === this) closeVipModal()">
+        <div class="relative w-full max-w-md bg-white dark:bg-[#151238] rounded-3xl border border-indigo-100 dark:border-indigo-800/80 shadow-2xl overflow-hidden">
+            <div class="quizly-gradient p-6 text-white relative">
+                <button type="button" onclick="closeVipModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-200 text-xs font-extrabold mb-3">
+                    <span>👑</span>
+                    <span>عضوية Quizly VIP</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black leading-snug">افتح المنهج بالكامل وبنك الأسئلة اللا نهائي</h3>
+                <p class="text-blue-100 text-xs sm:text-sm mt-1">
+                    حسابك المربوط: <span id="vipLinkedGmail" dir="ltr" class="font-jakarta font-extrabold text-quizly-gold"></span>
+                </p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div id="vipActiveBox" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-1.5">
+                        <div class="text-2xl">🎉</div>
+                        <div class="font-black text-sm text-emerald-800 dark:text-emerald-300">عضوية VIP نشطة على حسابك وجهازك!</div>
+                        <div id="vipDeviceCodeText" class="text-xs font-bold text-emerald-700 dark:text-emerald-400"></div>
+                    </div>
+                    <button type="button" onclick="deactivateVip()" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-extrabold text-xs transition">
+                        إلغاء ربط الجلسة على هذا المتصفح
+                    </button>
+                </div>
+
+                <div id="vipInputBox" class="space-y-4">
+                    <div>
+                        <label for="vipCodeInput" class="block text-xs font-extrabold text-quizly-navy dark:text-slate-300 mb-1.5">أدخل كود التفعيل الخاص بك (مثال: QZ-4819):</label>
+                        <input type="text" id="vipCodeInput" dir="ltr" placeholder="QZ-XXXX" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-200 dark:border-indigo-700 text-center font-jakarta font-extrabold text-base tracking-wider uppercase text-quizly-navy dark:text-white focus:ring-2 focus:ring-quizly-purple outline-none transition">
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 font-bold text-center mt-1.5">🔒 الكود يُربط تلقائياً بحسابك وجهازك الحالي فقط</p>
+                    </div>
+
+                    <div id="vipErrorAlert" class="hidden text-xs font-extrabold text-rose-600 dark:text-rose-400 text-center bg-rose-50 dark:bg-rose-950/40 py-2.5 px-3 rounded-xl">
+                        ❌ الكود غير صحيح، يرجى التأكد والمحاولة مرة أخرى.
+                    </div>
+
+                    <button id="activateVipBtn" type="button" onclick="activateVipCode()" class="w-full py-3.5 px-5 rounded-xl quizly-gradient quizly-gradient-hover text-white font-black text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                        <span id="activateVipIcon">🔓</span>
+                        <span id="activateVipText">تفعيل الاشتراك الآن</span>
+                    </button>
+
+                    <div class="pt-3 border-t border-indigo-100 dark:border-indigo-900/60 text-center space-y-2">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400">ليس لديك كود تفعيل بعد؟ تواصل معنا للحصول على كودك فوراً:</p>
+                        <a href="https://wa.me/201117180228?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%83%D9%88%D9%8A%D8%B2%D9%84%D9%8A%D8%8C%20%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%88%D8%A3%D8%AD%D8%B5%D9%84%20%D8%B9%D9%84%D9%89%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP%20%F0%9F%91%91" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-extrabold text-xs transition">
+                            <span>💬</span>
+                            <span>طلب كود التفعيل عبر واتساب</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         نافذة لوحة تحكم المالك السرية (#ownerModal)
+         ===================================================================== -->
+    <div id="ownerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm fade-in" onclick="if(event.target === this) closeOwnerModal()">
+        <div class="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-white dark:bg-[#151238] rounded-3xl border border-indigo-200 dark:border-indigo-800 shadow-2xl overflow-hidden">
+            <div class="quizly-gradient p-5 sm:p-6 text-white relative flex-shrink-0">
+                <button type="button" onclick="closeOwnerModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-200 text-xs font-extrabold mb-2">
+                    <span>🛡️</span>
+                    <span>لوحة إدارة منصة Quizly (للمالك فقط)</span>
+                </div>
+                <h3 class="text-xl font-black">إدارة أكواد التفعيل والاشتراكات السحابية</h3>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+                <div id="ownerPinStep" class="max-w-sm mx-auto py-4 space-y-4 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-quizly-purple dark:text-indigo-300 flex items-center justify-center text-2xl">🔐</div>
+                    <div>
+                        <h4 class="font-black text-base text-quizly-navy dark:text-white">أدخل الرقم السري للإدارة</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">مطلوب للوصول إلى قاعدة بيانات الأكواد والطلاب</p>
+                    </div>
+                    <input type="password" id="ownerPinInput" dir="ltr" inputmode="numeric" maxlength="12" placeholder="••••••" class="w-full p-3.5 rounded-xl bg-quizly-bgLight dark:bg-[#0E0C29] border-2 border-quizly-purple text-center font-jakarta font-black text-xl tracking-[0.4em] text-quizly-navy dark:text-white outline-none">
+                    <div id="ownerPinError" class="hidden text-xs font-extrabold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 py-2 px-3 rounded-xl">❌ الرقم السري غير صحيح!</div>
+                    <button type="button" onclick="verifyOwnerPin()" class="w-full py-3.5 px-5 rounded-xl quizly-gradient text-white font-black text-sm shadow-lg transition">دخول لوحة الإدارة</button>
+                </div>
+
+                <div id="ownerDashboardStep" class="hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-800 text-center">
+                            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الأكواد</div>
+                            <div id="statTotalCodes" class="text-2xl font-black text-quizly-navy dark:text-white mt-1">100</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-center">
+                            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">متاح للبيع</div>
+                            <div id="statAvailableCodes" class="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">100</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-center">
+                            <div class="text-xs font-bold text-amber-700 dark:text-amber-400">مُفعل (مباع)</div>
+                            <div id="statSoldCodes" class="text-2xl font-black text-amber-700 dark:text-amber-300 mt-1">0</div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-black text-sm text-quizly-navy dark:text-white">مزامنة الـ 100 كود على سحابة Firebase</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">اضغط لرفع وتأمين الأكواد الجديدة في قاعدة البيانات دون المساس بالأكواد المباعة.</p>
+                            </div>
+                            <button id="seedCodesBtn" type="button" onclick="seedAllCodesToFirestore()" class="px-4 py-2.5 rounded-xl quizly-gradient text-white font-black text-xs shadow-md transition flex-shrink-0">
+                                مزامنة الـ 100 كود الآن ☁️
+                            </button>
+                        </div>
+                        <div id="seedProgressWrap" class="hidden space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold text-quizly-purple dark:text-indigo-300">
+                                <span id="seedProgressLabel">جاري رفع الأكواد...</span>
+                                <span id="seedProgressPct">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-indigo-100 dark:bg-indigo-950 rounded-full overflow-hidden">
+                                <div id="seedProgressBar" class="quizly-gradient h-full w-0 transition-all duration-200"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-800 space-y-3">
+                        <div>
+                            <h4 class="font-black text-sm text-quizly-navy dark:text-white">مفتاح الربط السحابي (API Key) للتشغيل الخارجي 🔑</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مطلوب فقط لتحديث مفتاح الربط السحابي عند تشغيل الملف خارج Canvas.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="password" id="ownerGeminiKeyInput" dir="ltr" placeholder="AIzaSy..." class="flex-1 p-2.5 rounded-xl bg-white dark:bg-[#151238] border border-indigo-200 dark:border-indigo-700 font-jakarta text-xs text-quizly-navy dark:text-white outline-none">
+                            <button type="button" onclick="saveOwnerGeminiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition">حفظ المفتاح ✅</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="loadOwnerStats()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-quizly-navy dark:text-indigo-200 font-extrabold text-xs transition">
+                            🔄 تحديث البيانات
+                        </button>
+                        <button type="button" onclick="downloadFullBackupFile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+                            📥 حفظ نسخة احتياطية كاملة (HTML)
+                        </button>
+                    </div>
+
+                    <!-- جدول الطلاب المفعلين -->
+                    <div>
+                        <h4 class="font-black text-sm text-quizly-navy dark:text-white mb-2.5">سجل الاشتراكات المفعّلة (VIP):</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-indigo-100 dark:border-indigo-800">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-indigo-50 dark:bg-[#0E0C29] text-quizly-navy dark:text-indigo-200 font-black">
+                                    <tr>
+                                        <th class="p-3">الكود</th>
+                                        <th class="p-3">اسم الطالب</th>
+                                        <th class="p-3">Gmail</th>
+                                        <th class="p-3">واتساب ولي الأمر</th>
+                                        <th class="p-3">تاريخ التفعيل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activatedStudentsTableBody" class="divide-y divide-indigo-100 dark:divide-indigo-900/60 bg-white dark:bg-[#151238] font-semibold">
+                                    <tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد أكواد مفعلة حتى الآن.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- جدول جميع الطلاب المسجلين على المنصة -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h4 class="font-black text-sm text-quizly-navy dark:text-white">جميع الطلاب المسجلين على المنصة (مجاني + VIP):</h4>
+                            <span id="totalRegisteredCountBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 dark:bg-indigo-900/60 text-quizly-purple dark:text-indigo-300">0 طالب</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-2xl border border-indigo-100 dark:border-indigo-800">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-indigo-50 dark:bg-[#0E0C29] text-quizly-navy dark:text-indigo-200 font-black">
+                                    <tr>
+                                        <th class="p-3">اسم الطالب</th>
+                                        <th class="p-3">Gmail</th>
+                                        <th class="p-3">واتساب ولي الأمر</th>
+                                        <th class="p-3">تاريخ التسجيل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allRegisteredStudentsTableBody" class="divide-y divide-indigo-100 dark:divide-indigo-900/60 bg-white dark:bg-[#151238] font-semibold">
+                                    <tr><td colspan="4" class="p-4 text-center text-slate-400">لا يوجد طلاب مسجلون بعد.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-quizly-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-indigo-400/40 flex items-center gap-3 text-xs sm:text-sm font-bold fade-in max-w-[92vw]">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-indigo-100/80 dark:border-indigo-950 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>
+            منصة <strong class="text-quizly-navy dark:text-white font-extrabold">Quizly | كويزلي</strong> — بنك أسئلة الثانوية العامة
+            <span class="mx-2 text-slate-300 dark:text-slate-700">|</span>
+            <button type="button" onclick="openOwnerModalPrompt()" class="text-slate-400 hover:text-quizly-purple dark:hover:text-indigo-300 font-bold transition">إدارة المنصة</button>
+        </p>
+    </footer>
+
+    <script type="module">
+        // =====================================================================
+        // 1. استيراد وتهيئة Firebase Firestore
+        // =====================================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFeycKy4ELI0sMIKFBKEvcXjBDX2jME-k",
+            authDomain: "quizly-dac5d.firebaseapp.com",
+            projectId: "quizly-dac5d",
+            storageBucket: "quizly-dac5d.firebasestorage.app",
+            messagingSenderId: "20460649217",
+            appId: "1:20460649217:web:2ade223eed0c41ee54b900"
+        };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const db = getFirestore(firebaseApp);
+
+        // =====================================================================
+        // 2. مناهج المواد (الجغرافيا + التاريخ + الإحصاء + اللغة العربية)
+        // =====================================================================
+        const SUBJECTS_CONFIG = {
+            geography: {
+                id: "geography",
+                name: "الجغرافيا السياسية",
+                icon: "🌍",
+                badgeClass: "quizly-gradient",
+                unitWord: "الوحدة",
+                unitsLabel: "1. اختر الوحدة الدراسية",
+                freeHint: "الوحدة التمهيدية مجانية للتجربة 🆓",
+                curriculum: [
+                    {
+                        id: 0,
+                        title: "الوحدة التمهيدية",
+                        subtitle: "مدخل لدراسة الجغرافيا السياسية",
+                        lessons: ["الدرس التمهيدي: مدخل لدراسة الجغرافيا السياسية"]
+                    },
+                    {
+                        id: 1,
+                        title: "الوحدة الأولى",
+                        subtitle: "الدولة في الجغرافيا السياسية",
+                        lessons: [
+                            "الدرس الأول: الدولة (تعريفها وأنواعها)",
+                            "الدرس الثاني: المقومات الطبيعية لقوة الدولة",
+                            "الدرس الثالث: المقومات البشرية لقوة الدولة",
+                            "الدرس الرابع: النظام السياسي والانتخابي بالدولة"
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "الوحدة الثانية",
+                        subtitle: "المشكلات السياسية",
+                        lessons: [
+                            "الدرس الأول: الحدود السياسية (مفهومها وأهميتها ووظائفها)",
+                            "الدرس الثاني: أنواع الحدود السياسية",
+                            "الدرس الثالث: تطور خريطة العالم السياسية والمشكلات المرتبطة بها",
+                            "الدرس الرابع: مشكلات اقتصادية ذات بعد سياسي",
+                            "الدرس الخامس: مشكلات اجتماعية ذات بعد سياسي"
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "الوحدة الثالثة",
+                        subtitle: "التكتلات الاقتصادية والأحلاف العسكرية",
+                        lessons: [
+                            "الدرس الأول: التكتلات الاقتصادية",
+                            "الدرس الثاني: الأحلاف العسكرية"
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: "الوحدة الرابعة",
+                        subtitle: "العلاقات الدولية والنظام العالمي الجديد",
+                        lessons: [
+                            "الدرس الأول: ماهية العلاقات الدولية",
+                            "الدرس الثاني: النظام العالمي الجديد والمتغيرات الدولية"
+                        ]
+                    }
+                ],
+                fallbackBank: {
+                    0: [
+                        {
+                            question: "تُعد التغيرات السريعة التي شهدتها خريطة العالم السياسية في أواخر القرن العشرين دليلاً واضحاً على:",
+                            options: [
+                                "ثبات الحدود السياسية بين الدول الكبرى",
+                                "ديناميكية الخريطة السياسية وقابليتها للتغير المستمر",
+                                "اختفاء الصراعات الأيديولوجية والحدودية نهائياً",
+                                "تراجع دور الجغرافيا السياسية في تفسير العلاقات الدولية"
+                            ],
+                            correctIndex: 1,
+                            explanation: "تميزت خريطة العالم السياسية بالتغير المستمر على مر التاريخ (اندماج دول وانقسام أخرى وظهور قوى جديدة)، مما يؤكد أنها خريطة ديناميكية غير ثابتة."
+                        },
+                        {
+                            question: "يتشابه مضمون علم الجيوبوليتيك مع أفكار العالم الألماني فريدريك راتزل في:",
+                            options: [
+                                "اعتبار الدولة كائناً حياً يسعى للنمو والتوسع على حساب جيرانه",
+                                "تحقيق السلام العالمي والتعاون الاقتصادي بين الدول",
+                                "ثبات حدود الدولة السياسية وعدم قابليتها للتعديل",
+                                "التركيز على دراسة النظام الانتخابي داخل الدولة فقط"
+                            ],
+                            correctIndex: 0,
+                            explanation: "خلط كثيرون بين الجغرافيا السياسية والجيوبوليتيك بسبب تأثرهما بأفكار راتزل الذي اعتبر الدولة بمثابة كائن حي ينطبق عليه قوانين الميلاد والنمو والوفاة."
+                        },
+                        {
+                            question: "يُستفاد من تقنية الاستشعار عن بُعد في مجال الجغرافيا السياسية من خلال:",
+                            options: [
+                                "توفير بيانات ومعلومات دقيقة ومحدثة عن المناطق الحدودية والممرات الملاحية",
+                                "تحديد عدد السكان وخصائصهم العمرية والنوعية بدقة",
+                                "نشر الوعي الثقافي والسياسي بين مواطني الدولة",
+                                "تسهيل نقل القرارات السياسية عبر شبكات الألياف الضوئية"
+                            ],
+                            correctIndex: 0,
+                            explanation: "تُتيح مرئيات الاستشعار عن بُعد والأقمار الصناعية مراقبة الحدود السياسية والمناطق المتنازع عليها والممرات الملاحية بدقة عالية."
+                        },
+                        {
+                            question: "أي من العلماء التاليين ربط بين قيام الدولة ونضجها وانهيارها بعوامل تشبه دورة حياة الإنسان؟",
+                            options: ["أرسطو", "عبد الرحمن بن خلدون", "راتزل", "أندريه سيجفريد"],
+                            correctIndex: 1,
+                            explanation: "وضع العالم العربي عبد الرحمن بن خلدون إطاراً لدورة حياة الدولة (النشأة، الثبات، النضج، الاضمحلال) في كتابه مقدمة التاريخ."
+                        },
+                        {
+                            question: "تتمثل النتيجة المباشرة لتطور وسائل الاتصالات وتكنولوجيا المعلومات على الجغرافيا السياسية في:",
+                            options: [
+                                "عزلة الدول النامية عن الأحداث العالمية",
+                                "تحول العالم إلى ما يُعرف بالقرية الكونية الواحدة وسرعة تدفق البيانات",
+                                "توقف الحاجة إلى الخرائط الرقمية ونظم المعلومات الجغرافية",
+                                "زيادة صعوبة اتخاذ القرار السياسي السليم"
+                            ],
+                            correctIndex: 1,
+                            explanation: "أدت ثورة الاتصالات وتكنولوجيا المعلومات إلى سرعة تدفق المعلومات والبيانات عبر الحدود، مما جعل العالم أشبه بقرية كونية صغيرة."
+                        }
+                    ]
+                }
+            },
+
+            history: {
+                id: "history",
+                name: "التاريخ",
+                icon: "🏛️",
+                badgeClass: "history-gradient",
+                unitWord: "الفصل",
+                unitsLabel: "1. اختر الفصل الدراسي",
+                freeHint: "الدرس الأول من الفصل الأول مجاني للتجربة 🆓",
+                curriculum: [
+                    {
+                        id: 0,
+                        title: "الفصل الأول",
+                        subtitle: "الحملة الفرنسية على مصر والشام (1798 - 1801م)",
+                        lessons: [
+                            "الدرس الأول: الظروف التي سبقت الحملة الفرنسية على مصر",
+                            "الدرس الثاني: نزول الحملة الفرنسية مصر ومقاومتها",
+                            "الدرس الثالث: أثر الوجود الفرنسي في مصر (1798 - 1801م)"
+                        ]
+                    },
+                    {
+                        id: 1,
+                        title: "الفصل الثاني",
+                        subtitle: "بناء الدولة الحديثة في مصر",
+                        lessons: [
+                            "الدرس الأول: أحوال مصر بعد خروج الحملة الفرنسية",
+                            "الدرس الثاني: توطيد سلطة محمد علي في مصر",
+                            "الدرس الثالث: مظاهر بناء الدولة الحديثة في عهد محمد علي",
+                            "الدرس الرابع: سياسة مصر الخارجية في عهد محمد علي ومحاولات الاستقلال",
+                            "الدرس الخامس: مصر منذ فرماني 1841م وحتى ثورة 1881م (خلفاء محمد علي)"
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "الفصل الثالث",
+                        subtitle: "مصر منذ الثورة العرابية حتى الحرب العالمية الأولى",
+                        lessons: [
+                            "الدرس الأول: الأوضاع المالية والسياسية والتدخل الأجنبي في شؤون مصر",
+                            "الدرس الثاني: الثورة العرابية (1881 - 1882م)",
+                            "الدرس الثالث: أحوال مصر تحت الاحتلال البريطاني",
+                            "الدرس الرابع: الكفاح الوطني ضد الاحتلال البريطاني (مصطفى كامل ومحمد فريد)"
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "الفصل الرابع",
+                        subtitle: "مصر بعد الحرب العالمية الأولى",
+                        lessons: [
+                            "الدرس الأول: ثورة 1919م",
+                            "الدرس الثاني: مصر من تصريح 28 فبراير 1922م حتى معاهدة 1936م",
+                            "الدرس الثالث: ثورة 23 يوليو 1952م"
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: "الفصل الخامس",
+                        subtitle: "التوسع الاستعماري في البلاد العربية قبل الحرب العالمية الأولى",
+                        lessons: [
+                            "الدرس الأول: فرض إنجلترا سيطرتها على الخليج العربي وجنوب الجزيرة العربية",
+                            "الدرس الثاني: الاستعمار الفرنسي في الجزائر وتونس والمغرب",
+                            "الدرس الثالث: الاستعمار الإيطالي في ليبيا"
+                        ]
+                    },
+                    {
+                        id: 5,
+                        title: "الفصل السادس",
+                        subtitle: "التوسع الاستعماري في البلاد العربية بعد الحرب العالمية الأولى",
+                        lessons: [
+                            "الدرس الأول: مصير الدولة العثمانية في المشرق العربي (سايكس بيكو وسان ريمو)",
+                            "الدرس الثاني: الثورة العربية الكبرى 1916م وموقف الحلفاء منها",
+                            "الدرس الثالث: الكفاح الوطني في سوريا ولبنان والعراق ضد الانتداب"
+                        ]
+                    },
+                    {
+                        id: 6,
+                        title: "الفصل السابع",
+                        subtitle: "مصر وقضايا العالم العربي المعاصر",
+                        lessons: [
+                            "الدرس الأول: حركة القومية العربية وجامعة الدول العربية",
+                            "الدرس الثاني: القضية الفلسطينية وتطور الصراع العربي الإسرائيلي",
+                            "الدرس الثالث: الحروب العربية الإسرائيلية (1948 - 1956 - 1967)",
+                            "الدرس الرابع: حرب أكتوبر 1973م وجهود السلام"
+                        ]
+                    },
+                    {
+                        id: 7,
+                        title: "الفصل الثامن",
+                        subtitle: "ثورتا 25 يناير 2011م و 30 يونيو 2013م",
+                        lessons: ["الدرس الأول: ثورة 25 يناير 2011م وثورة 30 يونيو 2013م"]
+                    }
+                ],
+                fallbackBank: {
+                    0: [
+                        {
+                            question: "ارتبطت فكرة استيلاء فرنسا على مصر في عهد الملك لويس الرابع عشر بالدرجة الأولى بأهداف:",
+                            options: [
+                                "اقتصادية وتجارية لضرب التجارة الهولندية في الهند",
+                                "عسكرية لتأمين الحدود الجنوبية لفرنسا",
+                                "ثقافية لنشر مبادئ الثورة الفرنسية في الشرق",
+                                "دينية للسيطرة على طرق الحج في البحر الأحمر"
+                            ],
+                            correctIndex: 0,
+                            explanation: "تجددت فكرة احتلال مصر في عهد لويس الرابع عشر (1672 - 1714م) بهدف ضرب التجارة الهولندية في الهند والتي تمر عبر مصر."
+                        },
+                        {
+                            question: "يدل تدهور التجارة الداخلية في مصر قبيل مجيء الحملة الفرنسية عام 1798م على:",
+                            options: [
+                                "اكتشاف طريق رأس الرجاء الصالح",
+                                "غياب الأمن واشتداد النزاعات بين الفرق العسكرية وغارات البدو المتلاحقة",
+                                "سيطرة الأجانب على مناصب الملتزمين في الريف",
+                                "إلغاء نظام طوائف الحرف الصناعية في المدن"
+                            ],
+                            correctIndex: 1,
+                            explanation: "تدهورت التجارة الداخلية نتيجة عدم استقرار الأمن، واشتداد النزاع بين الفرق العسكرية، والغارات المتلاحقة لبدو الصحراء."
+                        }
+                    ]
+                }
+            },
+
+            statistics: {
+                id: "statistics",
+                name: "الإحصاء",
+                icon: "📊",
+                badgeClass: "stats-gradient",
+                unitWord: "الوحدة",
+                unitsLabel: "1. اختر الوحدة الدراسية",
+                freeHint: "الدرس الأول من الوحدة الأولى مجاني للتجربة 🆓",
+                curriculum: [
+                    {
+                        id: 0,
+                        title: "الوحدة الأولى",
+                        subtitle: "الارتباط والانحدار",
+                        lessons: [
+                            "الدرس الأول (1-1): الارتباط (بيرسون وسبيرمان)",
+                            "الدرس الثاني (1-2): الانحدار ومعادلة خط الانحدار"
+                        ]
+                    },
+                    {
+                        id: 1,
+                        title: "الوحدة الثانية",
+                        subtitle: "مقاييس متقدمة في الإحصاء",
+                        lessons: [
+                            "الدرس الأول (2-1): عرض وتمثيل البيانات باستخدام طريقة «الساق والأوراق»",
+                            "الدرس الثاني (2-2): الرباعيات وتمثيلها بيانياً (مخطط الصندوق)",
+                            "الدرس الثالث (2-3): نصف المدى الربيعي"
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "الوحدة الثالثة",
+                        subtitle: "الاحتمال",
+                        lessons: [
+                            "الدرس الأول (3-1): حساب الاحتمال",
+                            "الدرس الثاني (3-2): الاحتمال الشرطي",
+                            "الدرس الثالث (3-3): الأحداث المستقلة"
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "الوحدة الرابعة",
+                        subtitle: "المتغيرات العشوائية والتوزيعات الاحتمالية",
+                        lessons: [
+                            "الدرس الأول (4-1): المتغير العشوائي المتقطع",
+                            "الدرس الثاني (4-2): التوقع (المتوسط) والتباين للمتغير العشوائي المتقطع",
+                            "الدرس الثالث (4-3): التوزيع الهندسي وتوزيع ذي الحدين",
+                            "الدرس الرابع (4-4): دالة كثافة الاحتمال للمتغير العشوائي المتصل"
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: "الوحدة الخامسة",
+                        subtitle: "التوزيع الطبيعي",
+                        lessons: [
+                            "الدرس الأول (5-1): التوزيع الطبيعي",
+                            "الدرس الثاني (5-2): بعض التطبيقات العملية للتوزيع الطبيعي",
+                            "الدرس الثالث (5-3): التقدير الإحصائي وفترات الثقة"
+                        ]
+                    }
+                ],
+                fallbackBank: {
+                    0: [
+                        {
+                            question: "إذا كانت جميع النقط في شكل الانتشار تقع تماماً على خط مستقيم ميله سالب، فإن معامل الارتباط الخطي (ر) يساوي:",
+                            options: ["+1", "-1", "صفر", "-0.5"],
+                            correctIndex: 1,
+                            explanation: "عندما تقع جميع نقاط الانتشار على مستقيم واحد ذي ميل سالب، يكون الارتباط عكسياً تاماً وتكون قيمة معامل الارتباط ر = -1."
+                        }
+                    ]
+                }
+            },
+
+            arabic: {
+                id: "arabic",
+                name: "اللغة العربية",
+                icon: "📖",
+                badgeClass: "arabic-gradient",
+                unitWord: "الفرع",
+                unitsLabel: "1. اختر فرع اللغة العربية",
+                freeHint: "الوحدة الأولى من النحو مجانية للتجربة 🆓",
+                curriculum: [
+                    {
+                        id: 0,
+                        title: "النحو (الوحدات 1 - 4)",
+                        subtitle: "النطق والإملاء، المشتقات، النواسخ، وإعراب الاسم",
+                        lessons: [
+                            "الوحدة الأولى: النطق والإملاء (همزة القطع وألف الوصل واللام الشمسية والقمرية)",
+                            "الوحدة الثانية: الأبنية والمشتقات العاملة والمصادر",
+                            "الوحدة الثالثة: النواسخ (كان وأخواتها، كاد وأخواتها، إن وأخواتها، لا النافية للجنس)",
+                            "الوحدة الرابعة: إعراب الاسم (المفعولات، الحال، التمييز، المستثنى، المنادى، والبدل)"
+                        ]
+                    },
+                    {
+                        id: 1,
+                        title: "النحو (الوحدات 5 - 7)",
+                        subtitle: "إعراب الفعل، الأدوات، والممنوع من الصرف",
+                        lessons: [
+                            "الوحدة الخامسة: إعراب الفعل (نصب وجزم المضارع، اقتران جواب الشرط بالفاء، والتوكيد بالنون)",
+                            "الوحدة السادسة: الأدوات (كم الاستفهامية والخبرية، حروف الجر الزائدة، وأنواع ما ومن ولا)",
+                            "الوحدة السابعة: الممنوع من الصرف وحالات إعرابه"
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "الأدب وتاريخه",
+                        subtitle: "المدارس الشعرية وفنون النثر الحديث",
+                        lessons: [
+                            "الدرس الأول: مدرسة الإحياء والبعث وجيل التطوير (الكلاسيكية الجديدة)",
+                            "الدرس الثاني: الاتجاه الوجداني (خليل مطران) ومدرسة الديوان",
+                            "الدرس الثالث: مدرسة أبولو ومدرسة المهاجر والمدرسة الواقعية",
+                            "الدرس الرابع: فنون النثر (المقال، الرواية، القصة القصيرة، والمسرحية)"
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "البلاغة والتذوق الأدبي",
+                        subtitle: "التجربة الشعرية، الوحدة الفنية، والصور البيانية",
+                        lessons: [
+                            "الدرس الأول: التجربة الشعرية (الوجدان، الفكر، والصورة التعبيرية)",
+                            "الدرس الثاني: الوحدة الفنية في القصيدة (وحدة الموضوع، الجو النفسي، وترابط الأفكار)",
+                            "الدرس الثالث: تطبيقات شاملة على علم البيان والبديع والمعاني"
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: "النصوص والقراءة المتحررة",
+                        subtitle: "مهارات الفهم والاستنتاج والموازنة بين النصوص",
+                        lessons: [
+                            "الدرس الأول: مهارات تحليل النصوص الشعرية المتحررة والموازنة الأدبية",
+                            "الدرس الثاني: مهارات تحليل النصوص النثرية المتحررة",
+                            "الدرس الثالث: القراءة المتحررة (العلاقات الضمنية، المغزى، والفكرة الرئيسية)"
+                        ]
+                    }
+                ],
+                fallbackBank: {
+                    0: [
+                        {
+                            question: "«استماعُ الطالبِ إلى شرحِ معلمِه استماعاً جيداً يُنمّي مهاراتِه». سبب رسم همزة (استماع) ألف وصل في الموضعين أنها:",
+                            options: [
+                                "مصدر لفعل خماسي (استمع)",
+                                "مصدر لفعل سداسي (استمع)",
+                                "أمر لفعل خماسي",
+                                "ماضٍ لفعل سداسي"
+                            ],
+                            correctIndex: 0,
+                            explanation: "الفعل (استَمَعَ) فعل خماسي؛ لأن السين أصلية من مادة (س م ع)، لذا فمصدره (استماع) يُكتب بألف وصل."
+                        }
+                    ]
+                }
+            }
+        };
+
+        // =====================================================================
+        // 3. قائمة الأكواد الـ 100 + إعدادات EmailJS
+        // =====================================================================
+        const MASTER_VIP_CODES = [
+            "QZ-1042", "QZ-1089", "QZ-1135", "QZ-1178", "QZ-1224", "QZ-1267", "QZ-1319", "QZ-1354", "QZ-1398", "QZ-1441",
+            "QZ-1486", "QZ-1523", "QZ-1569", "QZ-1612", "QZ-1658", "QZ-1704", "QZ-1749", "QZ-1793", "QZ-1837", "QZ-1882",
+            "QZ-1926", "QZ-1971", "QZ-2015", "QZ-2063", "QZ-2108", "QZ-2154", "QZ-2199", "QZ-2243", "QZ-2287", "QZ-2331",
+            "QZ-2376", "QZ-2420", "QZ-2465", "QZ-2511", "QZ-2557", "QZ-2602", "QZ-2648", "QZ-2693", "QZ-2739", "QZ-2784",
+            "QZ-2829", "QZ-2875", "QZ-2918", "QZ-2964", "QZ-3012", "QZ-3058", "QZ-3104", "QZ-3149", "QZ-3195", "QZ-3240",
+            "QZ-3286", "QZ-3332", "QZ-3377", "QZ-3423", "QZ-3468", "QZ-3514", "QZ-3559", "QZ-3605", "QZ-3651", "QZ-3696",
+            "QZ-3742", "QZ-3787", "QZ-3833", "QZ-3879", "QZ-3924", "QZ-3970", "QZ-4016", "QZ-4061", "QZ-4107", "QZ-4152",
+            "QZ-4198", "QZ-4244", "QZ-4289", "QZ-4335", "QZ-4380", "QZ-4426", "QZ-4472", "QZ-4517", "QZ-4563", "QZ-4608",
+            "QZ-4654", "QZ-4700", "QZ-4745", "QZ-4791", "QZ-4819", "QZ-4882", "QZ-4928", "QZ-4973", "QZ-5019", "QZ-5065",
+            "QZ-5110", "QZ-5156", "QZ-5201", "QZ-5247", "QZ-5293", "QZ-5338", "QZ-5384", "QZ-5429", "QZ-5475", "QZ-5521"
+        ];
+
+        const EMAILJS_SERVICE_ID = "service_hjeg90n";
+        const EMAILJS_TEMPLATE_ID = "template_zwe0q82";
+        const EMAILJS_PUBLIC_KEY = "pPCO58tECh8Sag1eF";
+        const OWNER_SECRET_PIN = "202607";
+
+        if (window.emailjs) {
+            window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        }
+
+        // =====================================================================
+        // 4. إدارة الحالة العامة (State Management)
+        // =====================================================================
+        const apiKey = "AQ.Ab8RN6KCFi3GWHB_6KSnAClEeDquIVZfrf6HEe6hScrwgbHx3A";
+        let customGeminiApiKey = localStorage.getItem("quizly_gemini_api_key") || "";
+        let currentSubjectKey = "geography";
+        let selectedUnitId = 0;
+        let selectedLessonIndex = 0;
+        let selectedQuestionCount = 5;
+        let selectedDifficulty = "شامل ومتدرج (فهم وتطبيق واستنتاج)";
+
+        let currentQuestions = [];
+        let askedQuestionsHistory = [];
+        try {
+            askedQuestionsHistory = JSON.parse(localStorage.getItem("quizly_asked_history") || "[]");
+        } catch (e) {
+            askedQuestionsHistory = [];
+        }
+        let userAnswers = [];
+        let isSubmitted = false;
+        let lastScore = 0;
+
+        let quizTimerInterval = null;
+        let quizSecondsElapsed = 0;
+
+        let currentUser = null;
+        let isVipActive = false;
+        let activeVipCode = "";
+        let pendingAuthData = null;
+        let generatedOtpCode = "";
+        let pendingSubjectAfterAuth = null;
+
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+
+        function getDeviceFingerprint() {
+            let devId = localStorage.getItem("quizly_device_id");
+            if (!devId) {
+                devId = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+                localStorage.setItem("quizly_device_id", devId);
+            }
+            return devId;
+        }
+
+        function restoreSessionState() {
+            try {
+                const savedUser = localStorage.getItem("quizly_user");
+                if (savedUser) {
+                    currentUser = JSON.parse(savedUser);
+                }
+                const savedVip = localStorage.getItem("quizly_vip_session");
+                if (savedVip && currentUser) {
+                    const parsedVip = JSON.parse(savedVip);
+                    if (parsedVip.gmail === currentUser.gmail && parsedVip.deviceId === getDeviceFingerprint()) {
+                        isVipActive = true;
+                        activeVipCode = parsedVip.code || "";
+                    }
+                }
+            } catch (e) {
+                console.warn("Session restore warning:", e);
+            }
+            updateHeaderUI();
+        }
+
+        function updateHeaderUI() {
+            const profileText = document.getElementById("userProfileText");
+            const vipBadge = document.getElementById("vipHeaderBadge");
+            const vipBadgeText = document.getElementById("vipBadgeText");
+
+            if (currentUser) {
+                const firstName = currentUser.name.trim().split(" ")[0];
+                profileText.textContent = firstName;
+            } else {
+                profileText.textContent = "تسجيل الدخول";
+            }
+
+            if (isVipActive) {
+                vipBadge.className = "inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition shadow-sm";
+                vipBadgeText.textContent = "VIP مفعّل 👑";
+            } else {
+                vipBadge.className = "inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-extrabold bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-300 border border-amber-400/50 transition shadow-sm";
+                vipBadgeText.textContent = "فعّل VIP 👑";
+            }
+        }
+
+        // =====================================================================
+        // 5. التنقل بين الشاشات وبناء الوحدات والدروس
+        // =====================================================================
+        function navigateTo(viewName) {
+            const views = ["subjectsView", "setupView", "loadingView", "quizView", "scoresView"];
+            views.forEach(v => document.getElementById(v).classList.add("hidden"));
+
+            if (viewName === "subjects") {
+                stopQuizTimer();
+                document.getElementById("subjectsView").classList.remove("hidden");
+            } else if (viewName === "setup") {
+                stopQuizTimer();
+                document.getElementById("setupView").classList.remove("hidden");
+                renderUnitsAndLessons();
+            } else if (viewName === "loading") {
+                document.getElementById("loadingView").classList.remove("hidden");
+            } else if (viewName === "quiz") {
+                document.getElementById("quizView").classList.remove("hidden");
+            } else if (viewName === "scores") {
+                stopQuizTimer();
+                document.getElementById("scoresView").classList.remove("hidden");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function openSubjectSetup(subjectKey) {
+            if (!SUBJECTS_CONFIG[subjectKey]) return;
+
+            if (!currentUser) {
+                pendingSubjectAfterAuth = subjectKey;
+                showToast("🔒 يرجى تسجيل الدخول بحساب Gmail ورقم ولي الأمر أولاً للمذاكرة والامتحان");
+                openAuthModal();
+                return;
+            }
+
+            currentSubjectKey = subjectKey;
+            selectedUnitId = 0;
+            selectedLessonIndex = 0;
+
+            const subj = SUBJECTS_CONFIG[subjectKey];
+            const badge = document.getElementById("setupSubjectBadge");
+            badge.className = `px-3.5 py-1.5 rounded-full text-xs font-extrabold ${subj.badgeClass} text-white shadow-sm`;
+            badge.textContent = `${subj.icon} ${subj.name}`;
+
+            document.getElementById("unitsSectionLabel").textContent = subj.unitsLabel;
+            document.getElementById("vipNoticeHint").textContent = isVipActive ? "عضوية VIP مفعّلة بالكامل 👑" : subj.freeHint;
+
+            navigateTo("setup");
+        }
+
+        function isLessonUnlocked(unitId, lessonIdx) {
+            if (isVipActive) return true;
+            return unitId === 0 && lessonIdx === 0;
+        }
+
+        function renderUnitsAndLessons() {
+            const subj = SUBJECTS_CONFIG[currentSubjectKey];
+            const unitsGrid = document.getElementById("unitsGrid");
+            const lessonsList = document.getElementById("lessonsList");
+            const selectedUnitLabel = document.getElementById("selectedUnitLabel");
+
+            document.getElementById("vipNoticeHint").textContent = isVipActive
+                ? "عضوية VIP مفعّلة بالكامل 👑"
+                : subj.freeHint;
+
+            document.querySelectorAll(".vip-lock-icon").forEach(icon => {
+                icon.style.display = isVipActive ? "none" : "inline";
+            });
+
+            unitsGrid.innerHTML = subj.curriculum.map(unit => {
+                const isSelected = unit.id === selectedUnitId;
+                const isUnitLocked = !isVipActive && unit.id > 0;
+                return `
+                    <button type="button" onclick="selectUnit(${unit.id})"
+                        class="text-right p-4 rounded-2xl border-2 transition flex flex-col justify-between ${
+                            isSelected
+                                ? "border-quizly-purple bg-indigo-50/90 dark:bg-indigo-950/80 shadow-sm"
+                                : "border-indigo-100 dark:border-indigo-900/60 bg-quizly-bgLight dark:bg-[#0E0C29] hover:border-quizly-blue"
+                        }">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-black ${isSelected ? "text-quizly-purple dark:text-indigo-300" : "text-slate-500 dark:text-slate-400"}">
+                                ${unit.title}
+                            </span>
+                            <span class="text-xs">${isUnitLocked ? "🔒" : (unit.id === 0 ? "🆓" : "✅")}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-extrabold text-quizly-navy dark:text-white line-clamp-2">
+                            ${unit.subtitle}
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            const activeUnit = subj.curriculum.find(u => u.id === selectedUnitId) || subj.curriculum[0];
+            selectedUnitLabel.textContent = `${activeUnit.title}: ${activeUnit.subtitle}`;
+
+            lessonsList.innerHTML = activeUnit.lessons.map((lessonTitle, idx) => {
+                const isSelected = idx === selectedLessonIndex;
+                const unlocked = isLessonUnlocked(activeUnit.id, idx);
+                return `
+                    <button type="button" onclick="selectLesson(${idx})"
+                        class="w-full text-right p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+                            isSelected
+                                ? "border-quizly-purple bg-indigo-50/90 dark:bg-indigo-950/80"
+                                : "border-indigo-100 dark:border-indigo-900/60 bg-quizly-bgLight dark:bg-[#0E0C29] hover:border-quizly-blue"
+                        }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 ${
+                                isSelected
+                                    ? "quizly-gradient text-white"
+                                    : "bg-white dark:bg-[#151238] text-quizly-navy dark:text-slate-300 border border-indigo-100 dark:border-indigo-800"
+                            }">
+                                ${idx + 1}
+                            </span>
+                            <span class="text-xs sm:text-sm font-extrabold text-quizly-navy dark:text-white truncate">
+                                ${lessonTitle}
+                            </span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex-shrink-0 ${
+                            unlocked
+                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                : "bg-amber-400/20 text-amber-800 dark:text-amber-300"
+                        }">
+                            ${unlocked ? "متاح 🟢" : "VIP 🔒"}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+
+            const currentUnlocked = isLessonUnlocked(selectedUnitId, selectedLessonIndex);
+            document.getElementById("startBtnText").textContent = currentUnlocked
+                ? "ابدأ الاختبار الآن"
+                : "اشترك في VIP لفتح هذا الدرس 👑";
+        }
+
+        function selectUnit(unitId) {
+            selectedUnitId = unitId;
+            selectedLessonIndex = 0;
+            renderUnitsAndLessons();
+        }
+
+        function selectLesson(lessonIdx) {
+            selectedLessonIndex = lessonIdx;
+            renderUnitsAndLessons();
+        }
+
+        function selectQuestionCount(count) {
+            if (!isVipActive && count > 5) {
+                showToast("الاختبارات الطويلة (10 و 15 سؤال) متاحة لمشتركي VIP 👑");
+                openVipModal();
+                return;
+            }
+            selectedQuestionCount = count;
+            document.querySelectorAll(".count-btn").forEach(btn => {
+                const btnCount = Number(btn.getAttribute("data-count"));
+                if (btnCount === count) {
+                    btn.className = "count-btn p-3 rounded-xl border-2 border-quizly-purple bg-indigo-50 dark:bg-indigo-950/70 text-quizly-purple dark:text-indigo-300 font-extrabold text-sm text-center transition flex items-center justify-center gap-1";
+                } else {
+                    btn.className = "count-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-sm text-center hover:border-quizly-blue transition flex items-center justify-center gap-1";
+                }
+            });
+        }
+
+        function selectDifficulty(btnEl, diffText) {
+            selectedDifficulty = diffText;
+            document.querySelectorAll(".diff-btn").forEach(btn => {
+                btn.className = "diff-btn p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-quizly-bgLight dark:bg-[#0E0C29] text-slate-600 dark:text-slate-300 font-bold text-xs sm:text-sm text-center hover:border-quizly-blue transition";
+            });
+            btnEl.className = "diff-btn p-3 rounded-xl border-2 border-quizly-purple bg-indigo-50 dark:bg-indigo-950/70 text-quizly-purple dark:text-indigo-300 font-extrabold text-xs sm:text-sm text-center transition";
+        }
+
+        // =====================================================================
+        // 6. تجهيز الأسئلة وتنفيذ الاختبار
+        // =====================================================================
+        async function handleStartQuizClick() {
+            if (!currentUser) {
+                pendingSubjectAfterAuth = currentSubjectKey;
+                showToast("🔒 يجب تسجيل الدخول أولاً قبل بدء الاختبار");
+                openAuthModal();
+                return;
+            }
+
+            if (!isLessonUnlocked(selectedUnitId, selectedLessonIndex)) {
+                openVipModal();
+                return;
+            }
+
+            const subj = SUBJECTS_CONFIG[currentSubjectKey];
+            const activeUnit = subj.curriculum.find(u => u.id === selectedUnitId) || subj.curriculum[0];
+            const lessonTitle = activeUnit.lessons[selectedLessonIndex] || activeUnit.lessons[0];
+
+            navigateTo("loading");
+
+            let questions = [];
+            try {
+                questions = await fetchQuestionsFromGemini(
+                    subj.name,
+                    `${activeUnit.title} (${activeUnit.subtitle})`,
+                    lessonTitle,
+                    selectedQuestionCount,
+                    selectedDifficulty
+                );
+            } catch (err) {
+                console.warn("Using offline fallback bank:", err);
+                showToast("⚠️ تعذر الاتصال بالشبكة، تم استخدام بنك الأسئلة الاحتياطي مؤقتاً.");
+            }
+
+            if (!questions || questions.length === 0) {
+                questions = getFallbackQuestions(subj, selectedUnitId, selectedQuestionCount);
+            }
+
+            questions.forEach(q => {
+                if (q && q.question && !askedQuestionsHistory.includes(q.question)) {
+                    askedQuestionsHistory.push(q.question);
+                }
+            });
+            if (askedQuestionsHistory.length > 50) {
+                askedQuestionsHistory = askedQuestionsHistory.slice(-50);
+            }
+            try {
+                localStorage.setItem("quizly_asked_history", JSON.stringify(askedQuestionsHistory));
+            } catch (e) {}
+
+            currentQuestions = questions;
+            userAnswers = new Array(questions.length).fill(null);
+            isSubmitted = false;
+
+            document.getElementById("quizUnitBadge").textContent = `${subj.icon} ${subj.name} — ${activeUnit.title}`;
+            document.getElementById("quizLessonTitle").textContent = lessonTitle;
+            document.getElementById("resultSummary").classList.add("hidden");
+            document.getElementById("submitContainer").classList.remove("hidden");
+            document.getElementById("unansweredWarning").classList.add("hidden");
+
+            renderQuestionsList();
+            updateQuizProgress();
+            startQuizTimer();
+            navigateTo("quiz");
+        }
+
+        function getFallbackQuestions(subj, unitId, count) {
+            const unitPool = subj.fallbackBank[unitId] || [];
+            const allPool = Object.values(subj.fallbackBank).flat();
+            const source = unitPool.length > 0 ? [...unitPool] : [...allPool];
+
+            for (let i = source.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [source[i], source[j]] = [source[j], source[i]];
+            }
+
+            const result = [];
+            for (let i = 0; i < count; i++) {
+                result.push(source[i % source.length]);
+            }
+            return result;
+        }
+
+        async function fetchQuestionsFromGemini(subjectName, unitTitle, lessonTitle, count, difficulty) {
+            const recentQuestionsText = askedQuestionsHistory.slice(-25).join("\n- ");
+            const avoidClause = recentQuestionsText
+                ? `\nتحذير صارم: لا تكرر أو تعيد صياغة أي سؤال من الأسئلة السابقة التالية نهائياً:\n- ${recentQuestionsText}`
+                : "";
+
+            const randomSeed = Math.floor(Math.random() * 900000) + 100000;
+            const angles = [
+                "التركيز على الاستنتاج والربط غير المباشر بين المفاهيم",
+                "التركيز على المواقف التطبيقية والتحليل العميق لنواتج التعلم",
+                "التركيز على المقارنة الدقيقة واستخلاص النتائج والعلاقات السببية",
+                "التركيز على أسئلة الفهم العميق على غرار امتحانات الوزارة الحديثة"
+            ];
+            const chosenAngle = angles[Math.floor(Math.random() * angles.length)];
+
+            const systemPrompt = "أنت كبير واضعي امتحانات الثانوية العامة المصرية بنظام التابلت الحديث (نظام التقييم الجديد القائم على الفهم والاستنتاج والتحليل). تلتزم التزاماً تاماً بالمنهج المصري الرسمي للصف الثالث الثانوي وتبتكر أسئلة جديدة كلياً في كل مرة.";
+
+            const userPrompt = `رقم الجلسة العشوائي للتنويع: #${randomSeed}.
+أنشئ عدد (${count}) أسئلة اختيار من متعدد جديدة كلياً ومبتكرة في مادة: "${subjectName}"
+الوحدة/الفرع: "${unitTitle}"
+الدرس المحدد: "${lessonTitle}"
+مستوى الصعوبة المطلوب: "${difficulty}"
+زاوية الصياغة المطلوبة لهذه الجلسة: ${chosenAngle}.
+
+شروط إلزامية:
+1. يجب أن تكون جميع الأسئلة في صميم موضوع الدرس المحدد أعلاه ومن المنهج المصري للصف الثالث الثانوي.
+2. لكل سؤال 4 اختيارات متقاربة ومنطقية باللغة العربية الفصحى السليمة، وإجابة واحدة فقط صحيحة 100%.
+3. اكتب تفسيراً علمياً واضحاً ومفيداً لكل سؤال يوضح سبب صحة الإجابة الصحيحة.${avoidClause}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.9,
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                question: { type: "STRING" },
+                                options: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                },
+                                correctIndex: { type: "INTEGER" },
+                                explanation: { type: "STRING" }
+                            },
+                            required: ["question", "options", "correctIndex", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            const activeKey = customGeminiApiKey || apiKey;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+            const delays = [1000, 2000, 4000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error("Empty response");
+
+                    const parsed = JSON.parse(rawText);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.slice(0, count).map(item => ({
+                            question: String(item.question || ""),
+                            options: Array.isArray(item.options) && item.options.length === 4
+                                ? item.options.map(String)
+                                : ["الاختيار الأول", "الاختيار الثاني", "الاختيار الثالث", "الاختيار الرابع"],
+                            correctIndex: (typeof item.correctIndex === "number" && item.correctIndex >= 0 && item.correctIndex < 4)
+                                ? item.correctIndex
+                                : 0,
+                            explanation: String(item.explanation || "راجع القاعدة الأساسية في هذا الدرس.")
+                        }));
+                    }
+                } catch (error) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        throw error;
+                    }
+                }
+            }
+            return [];
+        }
+
+        function renderQuestionsList() {
+            const container = document.getElementById("questionsContainer");
+            const letters = ["أ", "ب", "ج", "د"];
+
+            container.innerHTML = currentQuestions.map((q, qIdx) => {
+                const userChoice = userAnswers[qIdx];
+                return `
+                    <div class="bg-white dark:bg-[#151238] rounded-3xl p-5 sm:p-6 border border-indigo-100 dark:border-indigo-900/60 shadow-sm space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl quizly-gradient text-white font-black text-sm flex items-center justify-center flex-shrink-0 mt-0.5">
+                                ${qIdx + 1}
+                            </span>
+                            <h4 class="text-sm sm:text-base font-extrabold text-quizly-navy dark:text-white leading-relaxed">
+                                ${q.question}
+                            </h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2.5 pt-1">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "border-indigo-100 dark:border-indigo-900/70 bg-quizly-bgLight dark:bg-[#0E0C29] text-quizly-navy dark:text-slate-200 hover:border-quizly-blue";
+                                let badgeStyle = "bg-white dark:bg-[#151238] text-quizly-navy dark:text-slate-300 border border-indigo-100 dark:border-indigo-800";
+                                let statusIcon = "";
+
+                                if (!isSubmitted) {
+                                    if (userChoice === optIdx) {
+                                        btnStyle = "border-quizly-purple bg-indigo-50 dark:bg-indigo-950/90 text-quizly-purple dark:text-indigo-200 shadow-sm";
+                                        badgeStyle = "quizly-gradient text-white";
+                                    }
+                                } else {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200";
+                                        badgeStyle = "bg-emerald-600 text-white";
+                                        statusIcon = "✅";
+                                    } else if (userChoice === optIdx && optIdx !== q.correctIndex) {
+                                        btnStyle = "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200";
+                                        badgeStyle = "bg-rose-600 text-white";
+                                        statusIcon = "❌";
+                                    } else {
+                                        btnStyle = "border-slate-200/70 dark:border-indigo-950 bg-slate-50/60 dark:bg-[#0B0A1F] text-slate-400 dark:text-slate-500 opacity-75";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" ${isSubmitted ? "disabled" : ""} onclick="selectOption(${qIdx}, ${optIdx})"
+                                        class="w-full text-right p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${btnStyle}">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${badgeStyle}">
+                                                ${letters[optIdx]}
+                                            </span>
+                                            <span class="text-xs sm:text-sm font-bold leading-snug">${opt}</span>
+                                        </div>
+                                        ${statusIcon ? `<span class="text-base flex-shrink-0">${statusIcon}</span>` : ""}
+                                    </button>
+                                `;
+                            }).join("")}
+                        </div>
+
+                        ${isSubmitted ? `
+                            <div class="mt-3 p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/80 text-xs sm:text-sm text-quizly-navy dark:text-indigo-100 leading-relaxed">
+                                <span class="font-black text-quizly-purple dark:text-amber-300">💡 التفسير العلمي: </span>
+                                <span class="font-semibold">${q.explanation}</span>
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectOption(qIdx, optIdx) {
+            if (isSubmitted) return;
+            userAnswers[qIdx] = optIdx;
+            document.getElementById("unansweredWarning").classList.add("hidden");
+            renderQuestionsList();
+            updateQuizProgress();
+        }
+
+        function updateQuizProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const total = currentQuestions.length;
+            const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+            document.getElementById("progressBar").style.width = pct + "%";
+            document.getElementById("progressText").textContent = `${answeredCount} / ${total}`;
+        }
+
+        function submitQuiz() {
+            if (userAnswers.includes(null)) {
+                document.getElementById("unansweredWarning").classList.remove("hidden");
+                showToast("يرجى الإجابة على جميع الأسئلة أولاً ⚠️");
+                return;
+            }
+
+            isSubmitted = true;
+            stopQuizTimer();
+
+            let score = 0;
+            currentQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) score++;
+            });
+            lastScore = score;
+
+            const total = currentQuestions.length;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById("scoreDisplay").textContent = `${score} / ${total}`;
+            document.getElementById("percentageDisplay").textContent = `النسبة المئوية: ${pct}%`;
+
+            let heading = "أداء ممتاز يا بطل! 🏆";
+            let msg = "استيعاب رائع لنواتج التعلم. استمر على هذا المستوى المتميز.";
+            if (pct < 50) {
+                heading = "بداية جيدة وتحتاج مراجعة 💪";
+                msg = "راجع التفسير العلمي أسفل كل سؤال وحاول مرة أخرى بأسئلة جديدة.";
+            } else if (pct < 80) {
+                heading = "مستوى جيد جداً! 👏";
+                msg = "أنت قريب من الدرجة النهائية، راجع أخطاءك البسيطة وتدرب مجدداً.";
+            }
+
+            document.getElementById("resultHeading").textContent = heading;
+            document.getElementById("resultMessage").textContent = msg;
+            document.getElementById("submitContainer").classList.add("hidden");
+            document.getElementById("resultSummary").classList.remove("hidden");
+
+            saveExamScoreRecord(score, total, pct);
+            renderQuestionsList();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =====================================================================
+        // 6.5 نظام حفظ وعرض سجل الدرجات (محلياً + سحابياً على Firebase)
+        // =====================================================================
+        function getScoresStorageKey() {
+            return currentUser && currentUser.gmail
+                ? `quizly_scores_${currentUser.gmail}`
+                : "quizly_scores_guest";
+        }
+
+        async function saveExamScoreRecord(score, total, pct) {
+            const subj = SUBJECTS_CONFIG[currentSubjectKey];
+            const lessonTitle = document.getElementById("quizLessonTitle").textContent;
+            const durationText = document.getElementById("quizTimerDisplay").textContent;
+
+            const record = {
+                id: "EX-" + Date.now(),
+                subjectKey: currentSubjectKey,
+                subjectName: subj.name,
+                subjectIcon: subj.icon,
+                lessonTitle: lessonTitle,
+                score: score,
+                total: total,
+                pct: pct,
+                duration: durationText,
+                dateIso: new Date().toISOString()
+            };
+
+            let history = [];
+            try {
+                history = JSON.parse(localStorage.getItem(getScoresStorageKey()) || "[]");
+            } catch (e) {
+                history = [];
+            }
+            history.unshift(record);
+            if (history.length > 100) history = history.slice(0, 100);
+            localStorage.setItem(getScoresStorageKey(), JSON.stringify(history));
+
+            if (currentUser && currentUser.gmail) {
+                try {
+                    const scoreDocRef = doc(db, "students", currentUser.gmail, "exam_scores", record.id);
+                    await setDoc(scoreDocRef, record);
+                } catch (e) {
+                    console.warn("Cloud score save warning:", e);
+                }
+            }
+        }
+
+        async function openScoresView() {
+            if (!currentUser) {
+                showToast("🔒 سجّل دخولك أولاً لعرض سجل درجاتك المحفوظ");
+                openAuthModal();
+                return;
+            }
+
+            navigateTo("scores");
+            document.getElementById("scoresStudentSubtitle").textContent = `سجل درجات الطالب: ${currentUser.name}`;
+
+            let history = [];
+            try {
+                history = JSON.parse(localStorage.getItem(getScoresStorageKey()) || "[]");
+            } catch (e) {
+                history = [];
+            }
+
+            try {
+                const cloudScoresSnap = await getDocs(collection(db, "students", currentUser.gmail, "exam_scores"));
+                const cloudItems = [];
+                cloudScoresSnap.forEach(d => cloudItems.push(d.data()));
+                if (cloudItems.length > 0) {
+                    const mapById = new Map();
+                    [...history, ...cloudItems].forEach(item => {
+                        if (item && item.id) mapById.set(item.id, item);
+                    });
+                    history = Array.from(mapById.values()).sort((a, b) => new Date(b.dateIso) - new Date(a.dateIso));
+                    localStorage.setItem(getScoresStorageKey(), JSON.stringify(history));
+                }
+            } catch (e) {
+                console.warn("Cloud scores fetch warning:", e);
+            }
+
+            renderScoresHistoryList(history);
+        }
+
+        function renderScoresHistoryList(history) {
+            const container = document.getElementById("scoresListContainer");
+            const totalExamsEl = document.getElementById("statTotalExams");
+            const avgPctEl = document.getElementById("statAveragePct");
+            const bestPctEl = document.getElementById("statBestPct");
+
+            if (!history || history.length === 0) {
+                totalExamsEl.textContent = "0";
+                avgPctEl.textContent = "0%";
+                bestPctEl.textContent = "0%";
+                container.innerHTML = `
+                    <div class="text-center py-10 space-y-3">
+                        <div class="text-4xl">📝</div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-bold">لم تقم بأي اختبار بعد. ابدأ أول اختبار الآن وسيتم تسجيل درجتك هنا تلقائياً!</p>
+                        <button type="button" onclick="navigateTo('subjects')" class="px-5 py-2.5 rounded-xl quizly-gradient text-white font-black text-xs shadow-md">اختر مادة وابدأ الآن</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const totalExams = history.length;
+            const sumPct = history.reduce((acc, item) => acc + (Number(item.pct) || 0), 0);
+            const avgPct = Math.round(sumPct / totalExams);
+            const bestPct = Math.max(...history.map(item => Number(item.pct) || 0));
+
+            totalExamsEl.textContent = totalExams;
+            avgPctEl.textContent = avgPct + "%";
+            bestPctEl.textContent = bestPct + "%";
+
+            container.innerHTML = history.map(item => {
+                const dateObj = item.dateIso ? new Date(item.dateIso) : new Date();
+                const dateFormatted = dateObj.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+                const timeFormatted = dateObj.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+                let badgeColor = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+                if (item.pct < 50) {
+                    badgeColor = "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
+                } else if (item.pct < 80) {
+                    badgeColor = "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
+                }
+
+                return `
+                    <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">${item.subjectIcon || "📚"}</span>
+                                <span class="text-xs font-black text-quizly-purple dark:text-indigo-300">${item.subjectName}</span>
+                                <span class="text-[11px] text-slate-400">• ${dateFormatted} (${timeFormatted})</span>
+                            </div>
+                            <h4 class="text-xs sm:text-sm font-extrabold text-quizly-navy dark:text-white truncate">${item.lessonTitle}</h4>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">⏱️ ${item.duration || "00:00"}</span>
+                            <div class="px-3.5 py-1.5 rounded-xl border font-black text-xs sm:text-sm ${badgeColor}">
+                                ${item.score} / ${item.total} (${item.pct}%)
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function sendFullReportToParent() {
+            let history = [];
+            try {
+                history = JSON.parse(localStorage.getItem(getScoresStorageKey()) || "[]");
+            } catch (e) {}
+
+            if (!history.length) {
+                showToast("لا توجد درجات مسجلة لإرسالها بعد ⚠️");
+                return;
+            }
+
+            const totalExams = history.length;
+            const avgPct = Math.round(history.reduce((acc, item) => acc + (Number(item.pct) || 0), 0) / totalExams);
+            const recentLines = history.slice(0, 5).map((item, idx) => `${idx + 1}. ${item.subjectName} (${item.lessonTitle}): ${item.score}/${item.total} (${item.pct}%)`).join("\n");
+
+            const reportText = `السلام عليكم ورحمة الله وبركاته 🌹\nملخص سجل درجات الطالب من منصة *كويزلي | Quizly*:\n👤 الطالب: ${currentUser.name}\n📊 عدد الاختبارات: ${totalExams} | متوسط التحصيل: ${avgPct}%\n\nأحدث الاختبارات:\n${recentLines}`;
+
+            let phone = currentUser && currentUser.parentPhone ? currentUser.parentPhone.trim() : "";
+            if (phone.startsWith("01") && phone.length === 11) {
+                phone = "2" + phone;
+            }
+            const waUrl = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(reportText)}`
+                : `https://wa.me/?text=${encodeURIComponent(reportText)}`;
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+        }
+
+        function startQuizTimer() {
+            stopQuizTimer();
+            quizSecondsElapsed = 0;
+            updateTimerText();
+            quizTimerInterval = setInterval(() => {
+                quizSecondsElapsed++;
+                updateTimerText();
+            }, 1000);
+        }
+
+        function stopQuizTimer() {
+            if (quizTimerInterval) {
+                clearInterval(quizTimerInterval);
+                quizTimerInterval = null;
+            }
+        }
+
+        function updateTimerText() {
+            const mins = String(Math.floor(quizSecondsElapsed / 60)).padStart(2, "0");
+            const secs = String(quizSecondsElapsed % 60).padStart(2, "0");
+            document.getElementById("quizTimerDisplay").textContent = `${mins}:${secs}`;
+        }
+
+        function sendResultToParentWhatsApp() {
+            const subj = SUBJECTS_CONFIG[currentSubjectKey];
+            const lessonTitle = document.getElementById("quizLessonTitle").textContent;
+            const total = currentQuestions.length;
+            const pct = Math.round((lastScore / total) * 100);
+            const studentName = currentUser ? currentUser.name : "طالب كويزلي";
+
+            const reportText = `السلام عليكم ورحمة الله وبركاته 🌹\nتقرير أداء الطالب من منصة *كويزلي | Quizly*:\n👤 الاسم: ${studentName}\n📚 المادة: ${subj.name}\n📖 الدرس: ${lessonTitle}\n🎯 الدرجة: ${lastScore} من ${total} (${pct}%)\n⏱️ الزمن المستغرق: ${document.getElementById("quizTimerDisplay").textContent}`;
+
+            let phone = currentUser && currentUser.parentPhone ? currentUser.parentPhone.trim() : "";
+            if (phone.startsWith("01") && phone.length === 11) {
+                phone = "2" + phone;
+            }
+
+            const waUrl = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(reportText)}`
+                : `https://wa.me/?text=${encodeURIComponent(reportText)}`;
+
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+        }
+
+        function copyScoreToClipboard() {
+            const subj = SUBJECTS_CONFIG[currentSubjectKey];
+            const lessonTitle = document.getElementById("quizLessonTitle").textContent;
+            const total = currentQuestions.length;
+            const pct = Math.round((lastScore / total) * 100);
+            const text = `حصلت على ${lastScore}/${total} (${pct}%) في ${subj.name} - ${lessonTitle} على منصة Quizly | كويزلي 🎓`;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("تم نسخ نتيجتك بنجاح! 📋");
+                }).catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+            showToast("تم نسخ نتيجتك بنجاح! 📋");
+        }
+
+        // =====================================================================
+        // 7. نظام تسجيل الدخول والتحقق عبر Gmail (EmailJS OTP)
+        // =====================================================================
+        function handleUserProfileClick() {
+            openAuthModal();
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById("authModal");
+            modal.classList.remove("hidden");
+
+            document.getElementById("authStep1").classList.add("hidden");
+            document.getElementById("authStep2").classList.add("hidden");
+            document.getElementById("authProfileStep").classList.add("hidden");
+
+            if (currentUser) {
+                document.getElementById("authModalTitle").textContent = "ملف الطالب الشخصي";
+                document.getElementById("authModalSubtitle").textContent = "بيانات حسابك وحالة اشتراكك على المنصة";
+                document.getElementById("profileCardName").textContent = currentUser.name;
+                document.getElementById("profileCardGmail").textContent = currentUser.gmail;
+                document.getElementById("profileCardParentPhone").textContent = currentUser.parentPhone || "غير مسجل";
+                document.getElementById("profileCardVipStatus").textContent = isVipActive
+                    ? `عضوية VIP نشطة (${activeVipCode}) 👑`
+                    : "نسخة مجانية (الدرس الأول فقط)";
+                document.getElementById("authProfileStep").classList.remove("hidden");
+            } else {
+                document.getElementById("authModalTitle").textContent = "تسجيل الدخول بحساب Gmail";
+                document.getElementById("authModalSubtitle").textContent = "سجّل بياناتك لحفظ تقدمك وتفعيل اشتراكك بأمان.";
+                document.getElementById("authStep1Error").classList.add("hidden");
+                document.getElementById("authStep1").classList.remove("hidden");
+            }
+        }
+
+        function closeAuthModal() {
+            document.getElementById("authModal").classList.add("hidden");
+        }
+
+        function backToAuthStep1() {
+            document.getElementById("authStep2").classList.add("hidden");
+            document.getElementById("authStep1").classList.remove("hidden");
+        }
+
+        async function sendGmailOtp() {
+            const name = document.getElementById("studentNameInput").value.trim();
+            const gmail = document.getElementById("studentGmailInput").value.trim().toLowerCase();
+            const parentPhone = document.getElementById("parentPhoneInput").value.trim();
+            const errBox = document.getElementById("authStep1Error");
+
+            errBox.classList.add("hidden");
+
+            if (name.length < 4) {
+                errBox.textContent = "⚠️ يرجى إدخال الاسم الثلاثي للطالب بشكل صحيح.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+            if (!gmail.includes("@") || !gmail.includes(".")) {
+                errBox.textContent = "⚠️ يرجى إدخال بريد إلكتروني صحيح.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+            if (!/^01[0125][0-9]{8}$/.test(parentPhone)) {
+                errBox.textContent = "⚠️ يرجى إدخال رقم واتساب مصري صحيح لولي الأمر (11 رقم يبدأ بـ 01).";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            pendingAuthData = { name, gmail, parentPhone };
+            generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+            const sendBtn = document.getElementById("sendOtpBtn");
+            const sendText = document.getElementById("sendOtpText");
+            sendBtn.disabled = true;
+            sendText.textContent = "جاري إرسال الكود لبريدك...";
+
+            try {
+                if (window.emailjs) {
+                    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        to_email: gmail,
+                        user_email: gmail,
+                        email: gmail,
+                        to_name: name,
+                        user_name: name,
+                        otp_code: generatedOtpCode,
+                        passcode: generatedOtpCode,
+                        code: generatedOtpCode
+                    });
+                }
+                document.getElementById("targetGmailDisplay").textContent = gmail;
+                document.getElementById("otpCodeInput").value = "";
+                document.getElementById("authStep2Error").classList.add("hidden");
+                document.getElementById("authStep1").classList.add("hidden");
+                document.getElementById("authStep2").classList.remove("hidden");
+                showToast("تم إرسال كود التحقق إلى بريدك الإلكتروني 📩");
+            } catch (error) {
+                console.error("EmailJS Error:", error);
+                errBox.textContent = "⚠️ تعذر إرسال البريد حالياً، تأكد من اتصال الإنترنت وحاول مرة أخرى.";
+                errBox.classList.remove("hidden");
+            } finally {
+                sendBtn.disabled = false;
+                sendText.textContent = "إرسال كود التحقق إلى Gmail";
+            }
+        }
+
+        async function resendGmailOtp() {
+            if (!pendingAuthData) return;
+            const btn = document.getElementById("resendOtpBtn");
+            btn.disabled = true;
+            generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+            try {
+                if (window.emailjs) {
+                    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        to_email: pendingAuthData.gmail,
+                        user_email: pendingAuthData.gmail,
+                        email: pendingAuthData.gmail,
+                        to_name: pendingAuthData.name,
+                        user_name: pendingAuthData.name,
+                        otp_code: generatedOtpCode,
+                        passcode: generatedOtpCode,
+                        code: generatedOtpCode
+                    });
+                }
+                showToast("تمت إعادة إرسال كود تحقق جديد إلى Gmail 🔄");
+            } catch (e) {
+                showToast("⚠️ تعذر إعادة الإرسال حالياً.");
+            } finally {
+                setTimeout(() => { btn.disabled = false; }, 10000);
+            }
+        }
+
+        async function verifyGmailOtp() {
+            const entered = document.getElementById("otpCodeInput").value.trim();
+            const errBox = document.getElementById("authStep2Error");
+
+            if (entered === generatedOtpCode && pendingAuthData) {
+                currentUser = { ...pendingAuthData };
+                localStorage.setItem("quizly_user", JSON.stringify(currentUser));
+
+                // حفظ بيانات الطالب المسجل فوراً في قاعدة بيانات Firebase (collection: students)
+                try {
+                    const studentRef = doc(db, "students", currentUser.gmail);
+                    await setDoc(studentRef, {
+                        name: currentUser.name,
+                        gmail: currentUser.gmail,
+                        parentPhone: currentUser.parentPhone,
+                        deviceId: getDeviceFingerprint(),
+                        lastLoginAt: new Date().toISOString()
+                    }, { merge: true });
+                } catch (e) {
+                    console.warn("Student cloud sync warning:", e);
+                }
+
+                updateHeaderUI();
+                closeAuthModal();
+                showToast(`أهلاً بك يا ${currentUser.name.split(" ")[0]} في كويزلي! 🎉`);
+
+                if (pendingSubjectAfterAuth) {
+                    const targetSubj = pendingSubjectAfterAuth;
+                    pendingSubjectAfterAuth = null;
+                    openSubjectSetup(targetSubj);
+                }
+            } else {
+                errBox.classList.remove("hidden");
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            isVipActive = false;
+            activeVipCode = "";
+            pendingSubjectAfterAuth = null;
+            localStorage.removeItem("quizly_user");
+            localStorage.removeItem("quizly_vip_session");
+            updateHeaderUI();
+            navigateTo("subjects");
+            closeAuthModal();
+            showToast("تم تسجيل الخروج بنجاح.");
+        }
+
+        // =====================================================================
+        // 8. تفعيل أكواد VIP وقفل الكود على جهاز واحد عبر Firebase Firestore
+        // =====================================================================
+        function openVipModal() {
+            if (!currentUser) {
+                showToast("يرجى تسجيل الدخول بحساب Gmail أولاً لربط كود VIP بحسابك ✉️");
+                openAuthModal();
+                return;
+            }
+
+            const modal = document.getElementById("vipModal");
+            modal.classList.remove("hidden");
+            document.getElementById("vipLinkedGmail").textContent = currentUser.gmail;
+            document.getElementById("vipErrorAlert").classList.add("hidden");
+
+            if (isVipActive) {
+                document.getElementById("vipInputBox").classList.add("hidden");
+                document.getElementById("vipActiveBox").classList.remove("hidden");
+                document.getElementById("vipDeviceCodeText").textContent = `الكود المفعّل: ${activeVipCode}`;
+            } else {
+                document.getElementById("vipActiveBox").classList.add("hidden");
+                document.getElementById("vipInputBox").classList.remove("hidden");
+                document.getElementById("vipCodeInput").value = "";
+            }
+        }
+
+        function closeVipModal() {
+            const modal = document.getElementById("vipModal");
+            if (modal) modal.classList.add("hidden");
+        }
+
+        async function activateVipCode() {
+            if (!currentUser) {
+                closeVipModal();
+                openAuthModal();
+                return;
+            }
+
+            const rawCode = document.getElementById("vipCodeInput").value.trim().toUpperCase();
+            const errBox = document.getElementById("vipErrorAlert");
+            const btn = document.getElementById("activateVipBtn");
+            const btnText = document.getElementById("activateVipText");
+
+            errBox.classList.add("hidden");
+
+            if (!MASTER_VIP_CODES.includes(rawCode)) {
+                errBox.textContent = "❌ كود التفعيل غير صحيح! يرجى إدخال كود رسمي صادر من منصة كويزلي.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = "جاري التحقق السحابي من الكود...";
+
+            try {
+                const deviceId = getDeviceFingerprint();
+                const codeRef = doc(db, "vip_codes", rawCode);
+                const codeSnap = await getDoc(codeRef);
+
+                if (!codeSnap.exists()) {
+                    errBox.textContent = "⚠️ هذا الكود غير مفعّل في قاعدة البيانات بعد. تواصل مع إدارة المنصة.";
+                    errBox.classList.remove("hidden");
+                    return;
+                }
+
+                const codeData = codeSnap.data();
+
+                if (codeData.used) {
+                    if (codeData.gmail === currentUser.gmail && codeData.deviceId === deviceId) {
+                        completeVipActivation(rawCode, deviceId);
+                        return;
+                    } else {
+                        errBox.textContent = "🚫 هذا الكود مستخدم ومربوط بالفعل بحساب وجهاز آخر!";
+                        errBox.classList.remove("hidden");
+                        return;
+                    }
+                }
+
+                await updateDoc(codeRef, {
+                    used: true,
+                    studentName: currentUser.name,
+                    gmail: currentUser.gmail,
+                    parentPhone: currentUser.parentPhone || "",
+                    deviceId: deviceId,
+                    activatedAt: new Date().toISOString()
+                });
+
+                completeVipActivation(rawCode, deviceId);
+            } catch (error) {
+                console.error("Firestore activation error:", error);
+                errBox.textContent = "⚠️ حدث خطأ في الاتصال بقاعدة البيانات، تأكد من الإنترنت وحاول مجدداً.";
+                errBox.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = "تفعيل الاشتراك الآن";
+            }
+        }
+
+        function completeVipActivation(code, deviceId) {
+            isVipActive = true;
+            activeVipCode = code;
+            localStorage.setItem("quizly_vip_session", JSON.stringify({
+                code: code,
+                gmail: currentUser.gmail,
+                deviceId: deviceId
+            }));
+            updateHeaderUI();
+            if (!document.getElementById("setupView").classList.contains("hidden")) {
+                renderUnitsAndLessons();
+            }
+            closeVipModal();
+            showToast("🎉 مبروك! تم تفعيل عضوية Quizly VIP وفتح المنهج بالكامل.");
+        }
+
+        function deactivateVip() {
+            isVipActive = false;
+            activeVipCode = "";
+            localStorage.removeItem("quizly_vip_session");
+            updateHeaderUI();
+            if (!document.getElementById("setupView").classList.contains("hidden")) {
+                renderUnitsAndLessons();
+            }
+            closeVipModal();
+            showToast("تم إلغاء ربط الجلسة على هذا المتصفح.");
+        }
+
+        // =====================================================================
+        // 9. لوحة إدارة المالك
+        // =====================================================================
+        function handleLogoSecretClick() {
+            navigateTo("subjects");
+            logoClickCount++;
+            clearTimeout(logoClickTimer);
+            logoClickTimer = setTimeout(() => {
+                logoClickCount = 0;
+            }, 1500);
+
+            if (logoClickCount >= 5) {
+                logoClickCount = 0;
+                openOwnerModalPrompt();
+            }
+        }
+
+        function openOwnerModalPrompt() {
+            const modal = document.getElementById("ownerModal");
+            modal.classList.remove("hidden");
+            document.getElementById("ownerPinInput").value = "";
+            document.getElementById("ownerPinError").classList.add("hidden");
+            document.getElementById("ownerPinStep").classList.remove("hidden");
+            document.getElementById("ownerDashboardStep").classList.add("hidden");
+        }
+
+        function closeOwnerModal() {
+            document.getElementById("ownerModal").classList.add("hidden");
+        }
+
+        function verifyOwnerPin() {
+            const pin = document.getElementById("ownerPinInput").value.trim();
+            if (pin === OWNER_SECRET_PIN) {
+                document.getElementById("ownerPinStep").classList.add("hidden");
+                document.getElementById("ownerDashboardStep").classList.remove("hidden");
+                const keyInput = document.getElementById("ownerGeminiKeyInput");
+                if (keyInput) keyInput.value = customGeminiApiKey || apiKey;
+                loadOwnerStats();
+            } else {
+                document.getElementById("ownerPinError").classList.remove("hidden");
+            }
+        }
+
+        function saveOwnerGeminiKey() {
+            const val = document.getElementById("ownerGeminiKeyInput").value.trim();
+            if (!val) {
+                localStorage.removeItem("quizly_gemini_api_key");
+                customGeminiApiKey = "";
+                showToast("تم مسح المفتاح المخصص.");
+                return;
+            }
+            localStorage.setItem("quizly_gemini_api_key", val);
+            customGeminiApiKey = val;
+            showToast("✅ تم حفظ مفتاح الربط السحابي بنجاح!");
+        }
+
+        async function loadOwnerStats() {
+            const tbody = document.getElementById("activatedStudentsTableBody");
+            const allStudentsBody = document.getElementById("allRegisteredStudentsTableBody");
+            const countBadge = document.getElementById("totalRegisteredCountBadge");
+
+            tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">جاري تحميل البيانات من السحابة...</td></tr>`;
+            if (allStudentsBody) {
+                allStudentsBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">جاري تحميل قائمة الطلاب...</td></tr>`;
+            }
+
+            try {
+                const snap = await getDocs(collection(db, "vip_codes"));
+                let total = 0;
+                let sold = 0;
+                const activatedRows = [];
+
+                snap.forEach(docSnap => {
+                    total++;
+                    const d = docSnap.data();
+                    if (d.used) {
+                        sold++;
+                        activatedRows.push({ code: docSnap.id, ...d });
+                    }
+                });
+
+                document.getElementById("statTotalCodes").textContent = total;
+                document.getElementById("statSoldCodes").textContent = sold;
+                document.getElementById("statAvailableCodes").textContent = Math.max(0, total - sold);
+
+                if (activatedRows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد أكواد مفعلة حتى الآن.</td></tr>`;
+                } else {
+                    tbody.innerHTML = activatedRows.map(row => {
+                        const dateStr = row.activatedAt ? new Date(row.activatedAt).toLocaleDateString("ar-EG") : "-";
+                        return `
+                            <tr>
+                                <td class="p-3 font-jakarta font-black text-quizly-purple dark:text-indigo-300" dir="ltr">${row.code}</td>
+                                <td class="p-3">${row.studentName || "-"}</td>
+                                <td class="p-3 font-jakarta" dir="ltr">${row.gmail || "-"}</td>
+                                <td class="p-3 font-jakarta" dir="ltr">${row.parentPhone || "-"}</td>
+                                <td class="p-3">${dateStr}</td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+
+                // جلب جميع الطلاب المسجلين (مجاني + VIP) من collection: students
+                const studentsSnap = await getDocs(collection(db, "students"));
+                const allStudents = [];
+                studentsSnap.forEach(sDoc => {
+                    allStudents.push(sDoc.data());
+                });
+
+                if (countBadge) countBadge.textContent = `${allStudents.length} طالب`;
+
+                if (allStudentsBody) {
+                    if (allStudents.length === 0) {
+                        allStudentsBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا يوجد طلاب مسجلون بعد.</td></tr>`;
+                    } else {
+                        allStudentsBody.innerHTML = allStudents.map(st => {
+                            const regDate = st.lastLoginAt ? new Date(st.lastLoginAt).toLocaleDateString("ar-EG") : "-";
+                            return `
+                                <tr>
+                                    <td class="p-3">${st.name || "-"}</td>
+                                    <td class="p-3 font-jakarta" dir="ltr">${st.gmail || "-"}</td>
+                                    <td class="p-3 font-jakarta text-emerald-700 dark:text-emerald-400 font-bold" dir="ltr">${st.parentPhone || "-"}</td>
+                                    <td class="p-3">${regDate}</td>
+                                </tr>
+                            `;
+                        }).join("");
+                    }
+                }
+            } catch (err) {
+                console.error("Owner stats error:", err);
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-rose-500">تعذر الاتصال بـ Firestore. تأكد من قواعد الحماية.</td></tr>`;
+            }
+        }
+
+        async function seedAllCodesToFirestore() {
+            const btn = document.getElementById("seedCodesBtn");
+            const wrap = document.getElementById("seedProgressWrap");
+            const bar = document.getElementById("seedProgressBar");
+            const pctText = document.getElementById("seedProgressPct");
+            const label = document.getElementById("seedProgressLabel");
+
+            btn.disabled = true;
+            wrap.classList.remove("hidden");
+
+            try {
+                for (let i = 0; i < MASTER_VIP_CODES.length; i++) {
+                    const code = MASTER_VIP_CODES[i];
+                    const ref = doc(db, "vip_codes", code);
+                    const existing = await getDoc(ref);
+
+                    if (!existing.exists()) {
+                        await setDoc(ref, {
+                            code: code,
+                            used: false,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+
+                    const pct = Math.round(((i + 1) / MASTER_VIP_CODES.length) * 100);
+                    bar.style.width = pct + "%";
+                    pctText.textContent = pct + "%";
+                    label.textContent = `جاري مزامنة الكود ${i + 1} من ${MASTER_VIP_CODES.length} (${code})...`;
+                }
+
+                label.textContent = "✅ اكتملت مزامنة الـ 100 كود بنجاح!";
+                showToast("تم رفع وتأمين جميع الأكواد الـ 100 على Firebase بنجاح! ☁️");
+                loadOwnerStats();
+            } catch (err) {
+                console.error("Seed error:", err);
+                label.textContent = "❌ حدث خطأ أثناء الرفع.";
+                showToast("تعذر رفع الأكواد، تأكد من إعدادات Firestore.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function downloadFullBackupFile() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("تم تنزيل نسخة احتياطية كاملة باسم index.html 📥");
+        }
+
+        // =====================================================================
+        // 10. أدوات المساعدة (Toast + الوضع الليلي + ربط الدوال بالـ Window)
+        // =====================================================================
+        let toastTimeout = null;
+        function showToast(message) {
+            const box = document.getElementById("toastBox");
+            const text = document.getElementById("toastText");
+            text.textContent = message;
+            box.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add("hidden");
+            }, 3500);
+        }
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            document.documentElement.classList.toggle("dark");
+            const isDark = document.documentElement.classList.contains("dark");
+            localStorage.setItem("quizly_theme", isDark ? "dark" : "light");
+        });
+
+        if (localStorage.getItem("quizly_theme") === "dark") {
+            document.documentElement.classList.add("dark");
+        }
+
+        window.navigateTo = navigateTo;
+        window.openSubjectSetup = openSubjectSetup;
+        window.selectUnit = selectUnit;
+        window.selectLesson = selectLesson;
+        window.selectQuestionCount = selectQuestionCount;
+        window.selectDifficulty = selectDifficulty;
+        window.handleStartQuizClick = handleStartQuizClick;
+        window.selectOption = selectOption;
+        window.submitQuiz = submitQuiz;
+        window.openScoresView = openScoresView;
+        window.sendFullReportToParent = sendFullReportToParent;
+        window.sendResultToParentWhatsApp = sendResultToParentWhatsApp;
+        window.copyScoreToClipboard = copyScoreToClipboard;
+        window.handleUserProfileClick = handleUserProfileClick;
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.backToAuthStep1 = backToAuthStep1;
+        window.sendGmailOtp = sendGmailOtp;
+        window.resendGmailOtp = resendGmailOtp;
+        window.verifyGmailOtp = verifyGmailOtp;
+        window.logoutUser = logoutUser;
+        window.openVipModal = openVipModal;
+        window.closeVipModal = closeVipModal;
+        window.activateVipCode = activateVipCode;
+        window.deactivateVip = deactivateVip;
+        window.handleLogoSecretClick = handleLogoSecretClick;
+        window.openOwnerModalPrompt = openOwnerModalPrompt;
+        window.closeOwnerModal = closeOwnerModal;
+        window.verifyOwnerPin = verifyOwnerPin;
+        window.saveOwnerGeminiKey = saveOwnerGeminiKey;
+        window.loadOwnerStats = loadOwnerStats;
+        window.seedAllCodesToFirestore = seedAllCodesToFirestore;
+        window.downloadFullBackupFile = downloadFullBackupFile;
+        window.showToast = showToast;
+
+        restoreSessionState();
+    </script>
+</body>
+</html>
