@@ -787,7 +787,7 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مطلوب فقط لتحديث مفتاح الربط السحابي عند تشغيل الملف خارج Canvas.</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="password" id="ownerGeminiKeyInput" dir="ltr" placeholder="AIzaSy..." class="flex-1 p-2.5 rounded-xl bg-white dark:bg-[#151238] border border-indigo-200 dark:border-indigo-700 font-jakarta text-xs text-quizly-navy dark:text-white outline-none">
+                            <input type="password" id="ownerGeminiKeyInput" dir="ltr" placeholder="AIzaSy... أو AQ...." class="flex-1 p-2.5 rounded-xl bg-white dark:bg-[#151238] border border-indigo-200 dark:border-indigo-700 font-jakarta text-xs text-quizly-navy dark:text-white outline-none">
                             <button type="button" onclick="saveOwnerGeminiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition">حفظ المفتاح ✅</button>
                         </div>
                     </div>
@@ -1699,19 +1699,30 @@
             };
 
             const activeKey = customGeminiApiKey || apiKey;
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
-            const delays = [1000, 2000, 4000];
+            const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
+            let lastError = null;
 
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
+            for (const modelName of modelsToTry) {
+                const isNewAuthKey = activeKey.startsWith("AQ.");
+                const url = isNewAuthKey
+                    ? `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`
+                    : `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`;
+
+                const headers = { "Content-Type": "application/json" };
+                if (isNewAuthKey) {
+                    headers["x-goog-api-key"] = activeKey;
+                }
+
                 try {
                     const response = await fetch(url, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: headers,
                         body: JSON.stringify(payload)
                     });
 
                     if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
+                        const errBody = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errBody}`);
                     }
 
                     const data = await response.json();
@@ -1732,14 +1743,10 @@
                         }));
                     }
                 } catch (error) {
-                    if (attempt < delays.length) {
-                        await new Promise(res => setTimeout(res, delays[attempt]));
-                    } else {
-                        throw error;
-                    }
+                    lastError = error;
                 }
             }
-            return [];
+            throw lastError || new Error("Failed to generate questions");
         }
 
         function renderQuestionsList() {
