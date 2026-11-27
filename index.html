@@ -781,17 +781,6 @@
                         </div>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-quizly-bgLight dark:bg-[#0E0C29] border border-indigo-100 dark:border-indigo-800 space-y-3">
-                        <div>
-                            <h4 class="font-black text-sm text-quizly-navy dark:text-white">مفتاح الربط السحابي (API Key) للتشغيل الخارجي 🔑</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مطلوب فقط لتحديث مفتاح الربط السحابي عند تشغيل الملف خارج Canvas.</p>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="password" id="ownerGeminiKeyInput" dir="ltr" placeholder="AIzaSy... أو AQ...." class="flex-1 p-2.5 rounded-xl bg-white dark:bg-[#151238] border border-indigo-200 dark:border-indigo-700 font-jakarta text-xs text-quizly-navy dark:text-white outline-none">
-                            <button type="button" onclick="saveOwnerGeminiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition">حفظ المفتاح ✅</button>
-                        </div>
-                    </div>
-
                     <div class="flex flex-wrap gap-2.5">
                         <button type="button" onclick="loadOwnerStats()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-quizly-navy dark:text-indigo-200 font-extrabold text-xs transition">
                             🔄 تحديث البيانات
@@ -1305,8 +1294,9 @@
         // =====================================================================
         // 4. إدارة الحالة العامة (State Management)
         // =====================================================================
-        const apiKey = "AQ.Ab8RN6KCFi3GWHB_6KSnAClEeDquIVZfrf6HEe6hScrwgbHx3A";
-        let customGeminiApiKey = localStorage.getItem("quizly_gemini_api_key") || "";
+        // رابط الـ Worker الذي يحمل مفتاح Gemini (المفتاح لم يعد داخل هذا الملف)
+        const QUESTIONS_API_URL = "https://quizly-api.faroukalaa1r9.workers.dev";
+        try { localStorage.removeItem("quizly_gemini_api_key"); } catch (e) {}
         let currentSubjectKey = "geography";
         let selectedUnitId = 0;
         let selectedLessonIndex = 0;
@@ -1643,110 +1633,28 @@
         }
 
         async function fetchQuestionsFromGemini(subjectName, unitTitle, lessonTitle, count, difficulty) {
-            const recentQuestionsText = askedQuestionsHistory.slice(-25).join("\n- ");
-            const avoidClause = recentQuestionsText
-                ? `\nتحذير صارم: لا تكرر أو تعيد صياغة أي سؤال من الأسئلة السابقة التالية نهائياً:\n- ${recentQuestionsText}`
-                : "";
+            const response = await fetch(QUESTIONS_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    subjectName,
+                    unitTitle,
+                    lessonTitle,
+                    count,
+                    difficulty,
+                    recent: askedQuestionsHistory.slice(-25)
+                })
+            });
 
-            const randomSeed = Math.floor(Math.random() * 900000) + 100000;
-            const angles = [
-                "التركيز على الاستنتاج والربط غير المباشر بين المفاهيم",
-                "التركيز على المواقف التطبيقية والتحليل العميق لنواتج التعلم",
-                "التركيز على المقارنة الدقيقة واستخلاص النتائج والعلاقات السببية",
-                "التركيز على أسئلة الفهم العميق على غرار امتحانات الوزارة الحديثة"
-            ];
-            const chosenAngle = angles[Math.floor(Math.random() * angles.length)];
-
-            const systemPrompt = "أنت كبير واضعي امتحانات الثانوية العامة المصرية بنظام التابلت الحديث (نظام التقييم الجديد القائم على الفهم والاستنتاج والتحليل). تلتزم التزاماً تاماً بالمنهج المصري الرسمي للصف الثالث الثانوي وتبتكر أسئلة جديدة كلياً في كل مرة.";
-
-            const userPrompt = `رقم الجلسة العشوائي للتنويع: #${randomSeed}.
-أنشئ عدد (${count}) أسئلة اختيار من متعدد جديدة كلياً ومبتكرة في مادة: "${subjectName}"
-الوحدة/الفرع: "${unitTitle}"
-الدرس المحدد: "${lessonTitle}"
-مستوى الصعوبة المطلوب: "${difficulty}"
-زاوية الصياغة المطلوبة لهذه الجلسة: ${chosenAngle}.
-
-شروط إلزامية:
-1. يجب أن تكون جميع الأسئلة في صميم موضوع الدرس المحدد أعلاه ومن المنهج المصري للصف الثالث الثانوي.
-2. لكل سؤال 4 اختيارات متقاربة ومنطقية باللغة العربية الفصحى السليمة، وإجابة واحدة فقط صحيحة 100%.
-3. اكتب تفسيراً علمياً واضحاً ومفيداً لكل سؤال يوضح سبب صحة الإجابة الصحيحة.${avoidClause}`;
-
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: {
-                    parts: [{ text: systemPrompt }]
-                },
-                generationConfig: {
-                    temperature: 0.9,
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                question: { type: "STRING" },
-                                options: {
-                                    type: "ARRAY",
-                                    items: { type: "STRING" }
-                                },
-                                correctIndex: { type: "INTEGER" },
-                                explanation: { type: "STRING" }
-                            },
-                            required: ["question", "options", "correctIndex", "explanation"]
-                        }
-                    }
-                }
-            };
-
-            const activeKey = customGeminiApiKey || apiKey;
-            const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
-            let lastError = null;
-
-            for (const modelName of modelsToTry) {
-                const isNewAuthKey = activeKey.startsWith("AQ.");
-                const url = isNewAuthKey
-                    ? `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`
-                    : `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`;
-
-                const headers = { "Content-Type": "application/json" };
-                if (isNewAuthKey) {
-                    headers["x-goog-api-key"] = activeKey;
-                }
-
-                try {
-                    const response = await fetch(url, {
-                        method: "POST",
-                        headers: headers,
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errBody = await response.text();
-                        throw new Error(`HTTP ${response.status}: ${errBody}`);
-                    }
-
-                    const data = await response.json();
-                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawText) throw new Error("Empty response");
-
-                    const parsed = JSON.parse(rawText);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        return parsed.slice(0, count).map(item => ({
-                            question: String(item.question || ""),
-                            options: Array.isArray(item.options) && item.options.length === 4
-                                ? item.options.map(String)
-                                : ["الاختيار الأول", "الاختيار الثاني", "الاختيار الثالث", "الاختيار الرابع"],
-                            correctIndex: (typeof item.correctIndex === "number" && item.correctIndex >= 0 && item.correctIndex < 4)
-                                ? item.correctIndex
-                                : 0,
-                            explanation: String(item.explanation || "راجع القاعدة الأساسية في هذا الدرس.")
-                        }));
-                    }
-                } catch (error) {
-                    lastError = error;
-                }
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
             }
-            throw lastError || new Error("Failed to generate questions");
+
+            const data = await response.json();
+            if (!Array.isArray(data.questions) || data.questions.length === 0) {
+                throw new Error("Empty response");
+            }
+            return data.questions;
         }
 
         function renderQuestionsList() {
@@ -2457,25 +2365,10 @@
             if (pin === OWNER_SECRET_PIN) {
                 document.getElementById("ownerPinStep").classList.add("hidden");
                 document.getElementById("ownerDashboardStep").classList.remove("hidden");
-                const keyInput = document.getElementById("ownerGeminiKeyInput");
-                if (keyInput) keyInput.value = customGeminiApiKey || apiKey;
                 loadOwnerStats();
             } else {
                 document.getElementById("ownerPinError").classList.remove("hidden");
             }
-        }
-
-        function saveOwnerGeminiKey() {
-            const val = document.getElementById("ownerGeminiKeyInput").value.trim();
-            if (!val) {
-                localStorage.removeItem("quizly_gemini_api_key");
-                customGeminiApiKey = "";
-                showToast("تم مسح المفتاح المخصص.");
-                return;
-            }
-            localStorage.setItem("quizly_gemini_api_key", val);
-            customGeminiApiKey = val;
-            showToast("✅ تم حفظ مفتاح الربط السحابي بنجاح!");
         }
 
         async function loadOwnerStats() {
@@ -2666,7 +2559,6 @@
         window.openOwnerModalPrompt = openOwnerModalPrompt;
         window.closeOwnerModal = closeOwnerModal;
         window.verifyOwnerPin = verifyOwnerPin;
-        window.saveOwnerGeminiKey = saveOwnerGeminiKey;
         window.loadOwnerStats = loadOwnerStats;
         window.seedAllCodesToFirestore = seedAllCodesToFirestore;
         window.downloadFullBackupFile = downloadFullBackupFile;
